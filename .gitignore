@@ -2,7 +2,6 @@
 .venv/
 
 # Cache e arquivos compilados do Python
-__init__.py
 __pycache__/
 *.py[cod]
 
