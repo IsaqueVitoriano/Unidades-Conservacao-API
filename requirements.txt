@@ -4,3 +4,4 @@ pydantic
 pymongo
 pydantic-settings
 motor
+pyobjectid
