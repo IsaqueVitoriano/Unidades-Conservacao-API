@@ -2,3 +2,6 @@ fastapi
 uvicorn
 pydantic
 pymongo
+pydantic-settings
+motor
+pyobjectid
