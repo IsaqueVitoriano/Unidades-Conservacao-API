@@ -4,9 +4,6 @@ import sys
 from datetime import datetime, timezone
 from typing import Any
 
-from config.config import get_settings
-
-
 class JsonFormatter(logging.Formatter):
 
     def format(self, record: logging.LogRecord) -> str:
@@ -25,9 +22,9 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(formato, ensure_ascii=False)
 
 
-def setup_logging(environment: str, level: str | None = None) -> None:
+def setup_logging(environment: str):
 
-    nome_nivel_log = (level or ("DEBUG" if environment == "development" else "INFO")).upper()
+    nome_nivel_log = ("DEBUG" if environment == "development" else "INFO").upper()
     nivel_log = getattr(logging, nome_nivel_log, logging.INFO)
 
     handler = logging.StreamHandler(sys.stdout)
