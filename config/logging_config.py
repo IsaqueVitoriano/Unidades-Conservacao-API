@@ -27,9 +27,7 @@ class JsonFormatter(logging.Formatter):
 
 def setup_logging(environment: str, level: str | None = None) -> None:
 
-    settings = get_settings()
-
-    nome_nivel_log = (level or settings.LOG_LEVEL or ("DEBUG" if environment == "development" else "INFO")).upper()
+    nome_nivel_log = (level or ("DEBUG" if environment == "development" else "INFO")).upper()
     nivel_log = getattr(logging, nome_nivel_log, logging.INFO)
 
     handler = logging.StreamHandler(sys.stdout)
