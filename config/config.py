@@ -5,12 +5,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     MONGO_URI: str
-    MONGO_DB_NAME: str = "unidade_conservacao_db"
+    MONGO_DB_NAME: str
     MONGO_MIN_POOL_SIZE: int = 10
     MONGO_MAX_POOL_SIZE: int = 50
     MONGO_TIMEOUT_MS: int = 5000
 
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: str
     APP_PORT: int = 8000
 
     model_config = SettingsConfigDict(
