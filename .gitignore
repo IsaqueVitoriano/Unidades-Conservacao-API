@@ -9,4 +9,7 @@ __pycache__/
 .idea/
 *.iml
 
+# Arquivos .csv extraídos manualmente não devem subir
+dados/*.csv
+
 .env
