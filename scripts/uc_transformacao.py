@@ -1,6 +1,11 @@
+import logging
+import os
 from pathlib import Path
 from bson import ObjectId
+from dotenv import load_dotenv
 from pymongo import MongoClient
+
+from config.logging_config import setup_logging
 from scripts.funcoes_auxiliares import (
     ler_csv_do_zip,
     campo,
@@ -11,8 +16,8 @@ from scripts.funcoes_auxiliares import (
     normalizar_texto,
     lista_texto,
 )
-import os
-from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 PASTA_DADOS = BASE_DIR / "dados"
@@ -234,6 +239,8 @@ def executar_etl(
     mongo_uri: str,
     nome_banco: str = "unidade_conservacao_db",
 ):
+    logger.info("Iniciando processo de ETL para o banco '%s'", nome_banco)
+
     linhas_manejo = ler_csv_do_zip(str(ARQUIVOS["manejo"]))
     linhas_compensacao = ler_csv_do_zip(str(ARQUIVOS["compensacao"]))
     linhas_queimadas = ler_csv_do_zip(str(ARQUIVOS["queimadas"]))
@@ -314,14 +321,21 @@ def executar_etl(
             if documentos:
                 db[nome_colecao].delete_many({})
                 db[nome_colecao].insert_many(documentos)
-                print(f"[{nome_colecao}] {len(documentos)} registros salvos.")
+                logger.info("[%s] %d registros salvos.", nome_colecao, len(documentos))
+            else:
+                logger.warning("[%s] Nenhum registro encontrado para insercao.", nome_colecao)
+
+    logger.info("ETL concluido com sucesso.")
 
 
 if __name__ == "__main__":
+    setup_logging(environment=os.getenv("ENVIRONMENT", "development"))
+
     uri = os.getenv("MONGO_URI")
     banco = os.getenv("MONGO_DB_NAME", "unidade_conservacao_db")
 
     if not uri:
+        logger.error("Variável MONGO_URI não encontrada no arquivo .env")
         raise ValueError("Variável MONGO_URI não encontrada no arquivo .env")
 
     executar_etl(mongo_uri=uri, nome_banco=banco)
