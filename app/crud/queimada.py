@@ -1,0 +1,99 @@
+from typing import Any, Optional
+from bson import ObjectId
+from motor.motor_asyncio import AsyncIOMotorDatabase
+from pymongo import ReturnDocument
+from pyobjectID import PyObjectId
+
+from app.models.models import Queimada
+
+COLLECTION = Queimada.collection_name
+
+
+async def criar(db: AsyncIOMotorDatabase, queimada: Queimada):
+    queimada_dict = queimada.to_mongo()
+    queimada_dict.pop("_id", None)
+    resultado = await db[COLLECTION].insert_one(queimada_dict)
+    return await db[COLLECTION].find_one({"_id": resultado.inserted_id})
+
+
+async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
+    return await db[COLLECTION].find().skip(skip).limit(limit).to_list(length=limit)
+
+
+async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
+    return await db[COLLECTION].find_one({"_id": ObjectId(id)})
+
+
+async def filtrar(
+    db: AsyncIOMotorDatabase,
+    incendio_min: Optional[float] = None,
+    manejo_min: Optional[float] = None,
+    indigenas_isolados: Optional[bool] = None,
+):
+    filtro: dict[str, Any] = {}
+    if incendio_min is not None:
+        filtro["total_incendio_ha"] = {"$gte": incendio_min}
+    if manejo_min is not None:
+        filtro["total_manejo_ha"] = {"$gte": manejo_min}
+    if indigenas_isolados is True:
+        filtro["presenca_indigenas_isolados"] = {"$gt": 0}
+    elif indigenas_isolados is False:
+        filtro["presenca_indigenas_isolados"] = 0
+
+    return await db[COLLECTION].find(filtro).to_list(length=100)
+
+
+async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObjectId):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"uc_id": ObjectId(uc_id)}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def atualizar_aceiro(db: AsyncIOMotorDatabase, id: PyObjectId, aceiro_ha: float):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"aceiro_ha": aceiro_ha}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def atualizar_queima_prescrita(db: AsyncIOMotorDatabase, id: PyObjectId, area_ha: float):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"queima_prescrita_ha": area_ha}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def atualizar_queima_controlada(db: AsyncIOMotorDatabase, id: PyObjectId, area_ha: float):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"queima_controlada_ha": area_ha}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def atualizar_total_manejo(db: AsyncIOMotorDatabase, id: PyObjectId, total_ha: float):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"total_manejo_ha": total_ha}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def atualizar_total_incendio(db: AsyncIOMotorDatabase, id: PyObjectId, total_ha: float):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"total_incendio_ha": total_ha}},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+async def atualizar_indigenas_isolados(db: AsyncIOMotorDatabase, id: PyObjectId, qtd: int):
+    return await db[COLLECTION].find_one_and_update(
+        {"_id": ObjectId(id)},
+        {"$set": {"presenca_indigenas_isolados": qtd}},
+        return_document=ReturnDocument.AFTER,
+    )
