@@ -15,7 +15,7 @@ async def ucs_por_bioma(db: AsyncIOMotorDatabase):
         {
             "$group": {
                 "_id": "$bioma_declarado",
-                "total_ucs": {"$sum": 1},
+                "total_unidades_conservacao": {"$sum": 1},
                 "area_total_ha": {"$sum": "$area_estimada_ha"},
                 "area_media_ha": {"$avg": "$area_estimada_ha"},
             }
