@@ -1,0 +1,192 @@
+from typing import Optional
+from fastapi import APIRouter, Body, Depends, HTTPException, status
+from motor.motor_asyncio import AsyncIOMotorDatabase
+from pyobjectID import PyObjectId
+
+from app.crud import unidadeConservacao as crud
+from app.database import get_database
+from app.models.models import (
+    AtoCriacao,
+    CategoriaManejo,
+    Localizacao,
+    UnidadeConservacao,
+)
+
+router = APIRouter(prefix="/unidades-conservacao", tags=["Unidades de Conservação"])
+
+
+@router.post("/", response_model=UnidadeConservacao, status_code=status.HTTP_201_CREATED)
+async def criar_unidade_conservacao(uc: UnidadeConservacao, db: AsyncIOMotorDatabase = Depends(get_database)):
+    return await crud.criar(db, uc)
+
+
+@router.get("/", response_model=list[UnidadeConservacao])
+async def listar_unidades_conservacao(
+    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+):
+    return await crud.listar(db, skip, limit)
+
+
+@router.get("/filtro", response_model=list[UnidadeConservacao])
+async def filtrar_unidades_conservacao(
+    bioma: Optional[str] = None,
+    uf: Optional[str] = None,
+    esfera: Optional[str] = None,
+    area_min: Optional[float] = None,
+    area_max: Optional[float] = None,
+    ano_min: Optional[int] = None,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    return await crud.filtrar(db, bioma, uf, esfera, area_min, area_max, ano_min)
+
+
+@router.get("/{id}", response_model=UnidadeConservacao)
+async def buscar_unidade_conservacao(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+    unidadeConservacao = await crud.buscar_por_id(db, id)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/codigo-unidade-conservacao", response_model=UnidadeConservacao)
+async def atualizar_codigo_unidade_conservacao(
+    id: PyObjectId,
+    codigo_cnuc: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_codigo_cnuc(db, id, codigo_cnuc)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/nome", response_model=UnidadeConservacao)
+async def atualizar_nome(
+    id: PyObjectId,
+    nome: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_nome(db, id, nome)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/esfera-administrativa", response_model=UnidadeConservacao)
+async def atualizar_esfera(
+    id: PyObjectId,
+    esfera_administrativa: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_esfera(db, id, esfera_administrativa)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/categoria-manejo", response_model=UnidadeConservacao)
+async def atualizar_categoria_manejo(
+    id: PyObjectId,
+    categoria_manejo: CategoriaManejo,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_categoria_manejo(db, id, categoria_manejo)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/ato-criacao", response_model=UnidadeConservacao)
+async def atualizar_ato_criacao(
+    id: PyObjectId,
+    ato_criacao: AtoCriacao,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_ato_criacao(db, id, ato_criacao)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/area-estimada", response_model=UnidadeConservacao)
+async def atualizar_area(
+    id: PyObjectId,
+    area_estimada_ha: float = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_area(db, id, area_estimada_ha)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/localizacao", response_model=UnidadeConservacao)
+async def atualizar_localizacao(
+    id: PyObjectId,
+    localizacao: Localizacao,
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_localizacao(db, id, localizacao)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/bioma", response_model=UnidadeConservacao)
+async def atualizar_bioma(
+    id: PyObjectId,
+    bioma_declarado: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_bioma(db, id, bioma_declarado)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/orgao-gestor", response_model=UnidadeConservacao)
+async def atualizar_orgao_gestor(
+    id: PyObjectId,
+    orgao_gestor: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_orgao_gestor(db, id, orgao_gestor)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/nucleo-gestao", response_model=UnidadeConservacao)
+async def atualizar_nucleo_gestao(
+    id: PyObjectId,
+    nucleo_gestao_integrada: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_nucleo_gestao(db, id, nucleo_gestao_integrada)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/gerencia-regional", response_model=UnidadeConservacao)
+async def atualizar_gerencia_regional(
+    id: PyObjectId,
+    gerencia_regional: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_gerencia_regional(db, id, gerencia_regional)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
+
+
+@router.patch("/{id}/reserva-biosfera", response_model=UnidadeConservacao)
+async def atualizar_reserva_biosfera(
+    id: PyObjectId,
+    reserva_biosfera: str = Body(..., embed=True),
+    db: AsyncIOMotorDatabase = Depends(get_database),
+):
+    unidadeConservacao = await crud.atualizar_reserva_biosfera(db, id, reserva_biosfera)
+    if not unidadeConservacao:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+    return unidadeConservacao
