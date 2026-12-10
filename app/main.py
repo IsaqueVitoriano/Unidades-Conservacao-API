@@ -1,9 +1,11 @@
 from contextlib import asynccontextmanager
 import logging
 from fastapi import FastAPI
+
 from config.config import get_settings
 from app.database import connect_mongo_db, close_mongo_db
 from config.logging_config import setup_logging
+
 from app.routers import (
     unidadesConservacao,
     compensacoesAmbientais,
