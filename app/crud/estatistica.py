@@ -36,6 +36,15 @@ async def ucs_por_bioma(
             }
         },
         {"$sort": {"area_total_ha": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "bioma": "$_id",
+                "total_unidades_conservacao": 1,
+                "area_total_ha": 1,
+                "area_media_ha": 1,
+            }
+        },
     ]
 
     logger.info(
@@ -49,19 +58,45 @@ async def ucs_por_bioma(
 
 
 async def planos_manejo(db: AsyncIOMotorDatabase):
-    pipeline = [
-        {"$match": {"possui_plano": {"$ne": None}}},
+    pipeline_por_bioma = [
+        {"$match": {"possui_plano": True}},
         {
-            "$group": {
-                "_id": "$possui_plano",
-                "total": {"$sum": 1},
+            "$lookup": {
+                "from": UnidadeConservacao.collection_name,
+                "localField": "uc_id",
+                "foreignField": "_id",
+                "as": "uc",
             }
         },
-        {"$sort": {"total": -1}},
+        {"$unwind": "$uc"},
+        {
+            "$group": {
+                "_id": {"$ifNull": ["$uc.bioma_declarado", "Não informado"]},
+                "total_ucs_com_plano": {"$sum": 1},
+            }
+        },
+        {"$sort": {"total_ucs_com_plano": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "bioma": "$_id",
+                "total_ucs_com_plano": 1,
+            }
+        },
     ]
 
+    por_bioma = (
+        await db[PlanoManejo.collection_name]
+        .aggregate(pipeline_por_bioma)
+        .to_list(length=100)
+    )
+    total_geral = sum(item["total_ucs_com_plano"] for item in por_bioma)
+
     logger.info("Exibindo estatisticas sobre a quantidade de planos por manejo")
-    return await db[PlanoManejo.collection_name].aggregate(pipeline).to_list(length=10)
+    return {
+        "total_ucs_com_plano_manejo": total_geral,
+        "por_bioma": por_bioma,
+    }
 
 
 async def queimadas(db: AsyncIOMotorDatabase):
@@ -84,6 +119,16 @@ async def queimadas(db: AsyncIOMotorDatabase):
                 "media_manejo_ha": {"$avg": "$total_manejo_ha"},
             }
         },
+        {
+            "$project": {
+                "_id": 0,
+                "total_registros": 1,
+                "soma_incendio_ha": 1,
+                "media_incendio_ha": 1,
+                "soma_manejo_ha": 1,
+                "media_manejo_ha": 1,
+            }
+        },
     ]
 
     logger.info("Exibindo estatisticas sobre as queimadas")
@@ -102,6 +147,13 @@ async def monitoramentos_por_programa(db: AsyncIOMotorDatabase):
             }
         },
         {"$sort": {"total": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "situacao_monitoramento": "$_id",
+                "total": 1,
+            }
+        },
     ]
 
     logger.info("Exibindo estatisticas sobre o total de monitoramentos por programas")
@@ -112,10 +164,20 @@ async def monitoramentos_por_programa(db: AsyncIOMotorDatabase):
 
 async def compensacoes_por_modalidade(db: AsyncIOMotorDatabase):
     pipeline = [
-        {"$match": {"modalidade": {"$ne": None}}},
         {
             "$group": {
-                "_id": "$modalidade",
+                "_id": {
+                    "$cond": {
+                        "if": {
+                            "$or": [
+                                {"$eq": ["$modalidade", None]},
+                                {"$eq": ["$modalidade", ""]},
+                            ]
+                        },
+                        "then": "Valor não informado",
+                        "else": "$modalidade",
+                    }
+                },
                 "total_acoes": {"$sum": 1},
                 "total_destinado": {"$sum": "$valores_financeiros.destinado"},
                 "total_em_execucao": {"$sum": "$valores_financeiros.em_execucao"},
@@ -125,6 +187,18 @@ async def compensacoes_por_modalidade(db: AsyncIOMotorDatabase):
             }
         },
         {"$sort": {"total_destinado": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "modalidade": "$_id",
+                "total_acoes": 1,
+                "total_destinado": {"$ifNull": ["$total_destinado", "Valor não informado"]},
+                "total_em_execucao": {"$ifNull": ["$total_em_execucao", "Valor não informado"]},
+                "total_disponivel": {"$ifNull": ["$total_disponivel", "Valor não informado"]},
+                "total_executado": {"$ifNull": ["$total_executado", "Valor não informado"]},
+                "media_destinado": {"$ifNull": ["$media_destinado", "Valor não informado"]},
+            }
+        },
     ]
 
     logger.info(
@@ -153,6 +227,13 @@ async def fauna_por_categoria(
             }
         },
         {"$sort": {"total_taxons": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "categoria_validacao": "$_id",
+                "total_taxons": 1,
+            }
+        },
     ]
 
     logger.info("Exibindo estatisticas sobre os taxons na fauna")
@@ -255,6 +336,16 @@ async def queimadas_por_bioma(db: AsyncIOMotorDatabase):
             }
         },
         {"$sort": {"total_incendio_ha": -1}},
+        {
+            "$project": {
+                "_id": 0,
+                "bioma": "$_id",
+                "ucs_atingidas": 1,
+                "total_incendio_ha": 1,
+                "media_incendio_por_uc_ha": 1,
+                "total_manejo_preventivo_ha": 1,
+            }
+        },
     ]
 
     logger.info("Executando pipeline de queimadas por bioma")
