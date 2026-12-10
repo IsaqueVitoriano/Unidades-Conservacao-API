@@ -2,8 +2,7 @@ from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from pyobjectID import PyObjectId
-
+from app.schemas.schemas import FaunaCreate
 from app.crud import fauna as crud
 from app.database import get_database
 from app.models.models import Fauna
@@ -12,7 +11,7 @@ router = APIRouter(prefix="/faunas", tags=["Fauna"])
 
 
 @router.post("/", response_model=Fauna, status_code=status.HTTP_201_CREATED)
-async def criar_fauna(fauna: Fauna, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def criar_fauna(fauna: FaunaCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
     return await crud.criar(db, fauna)
 
 
