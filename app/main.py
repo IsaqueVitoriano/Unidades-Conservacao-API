@@ -11,7 +11,8 @@ from app.routers import (
     monitoramentos,
     planosManejo,
     queimadas,
-    estatisticas
+    estatisticas,
+    visualizacoes,
 )
 
 settings = get_settings()
@@ -19,14 +20,16 @@ setup_logging(environment=settings.ENVIRONMENT)
 
 logger = logging.getLogger(__name__)
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await connect_mongo_db()
     yield
     await close_mongo_db()
 
+
 app = FastAPI(
-    title= "Unidade Conservacao",
+    title="Unidade Conservacao",
     description="API para Unidades de conservacao",
     version="1.0.0",
     lifespan=lifespan,
@@ -39,3 +42,4 @@ app.include_router(monitoramentos.router)
 app.include_router(planosManejo.router)
 app.include_router(queimadas.router)
 app.include_router(estatisticas.router)
+app.include_router(visualizacoes.router)

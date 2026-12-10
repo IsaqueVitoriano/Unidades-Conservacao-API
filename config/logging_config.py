@@ -43,4 +43,5 @@ def setup_logging(environment: str):
     logger_raiz.addHandler(handler)
     logger_raiz.setLevel(nivel_log)
 
-    logging.getLogger("pymongo").setLevel(logging.WARNING)
+    for lib in ("pymongo", "matplotlib"):
+        logging.getLogger(lib).setLevel(logging.WARNING)
