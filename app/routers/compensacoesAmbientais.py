@@ -1,8 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from pyobjectID import PyObjectId
-
+from app.schemas.schemas import CompensacaoAmbientalCreate
 from app.crud import compensacaoAmbiental as crud
 from app.database import get_database
 from app.models.models import CompensacaoAmbiental, ValoresFinanceiros
@@ -12,7 +11,7 @@ router = APIRouter(prefix="/compensacoes-ambientais", tags=["Compensações Ambi
 
 @router.post("/", response_model=CompensacaoAmbiental, status_code=status.HTTP_201_CREATED)
 async def criar_compensacao(
-    compensacao: CompensacaoAmbiental, db: AsyncIOMotorDatabase = Depends(get_database)
+    compensacao: CompensacaoAmbientalCreate, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.criar(db, compensacao)
 

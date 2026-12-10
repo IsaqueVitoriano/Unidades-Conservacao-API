@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from pyobjectID import PyObjectId
+from app.schemas.schemas import PlanoManejoCreate
 
 from app.crud import planoManejo as crud
 from app.database import get_database
@@ -12,7 +12,7 @@ router = APIRouter(prefix="/planos-manejo", tags=["Planos de Manejo"])
 
 
 @router.post("/", response_model=PlanoManejo, status_code=status.HTTP_201_CREATED)
-async def criar_plano(plano: PlanoManejo, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def criar_plano(plano: PlanoManejoCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
     return await crud.criar(db, plano)
 
 
