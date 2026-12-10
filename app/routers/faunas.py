@@ -18,7 +18,7 @@ async def criar_fauna(fauna: Fauna, db: AsyncIOMotorDatabase = Depends(get_datab
 
 @router.get("/", response_model=list[Fauna])
 async def listar_faunas(
-    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+    skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
@@ -42,7 +42,7 @@ async def buscar_por_validacao(
 
 
 @router.get("/{id}", response_model=Fauna)
-async def buscar_fauna(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_fauna(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     fauna = await crud.buscar_por_id(db, id)
     if not fauna:
         raise HTTPException(
@@ -53,8 +53,8 @@ async def buscar_fauna(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_da
 
 @router.patch("/{id}/ucs-ids", response_model=Fauna)
 async def atualizar_unidadeConservacao_ids(
-    id: PyObjectId,
-    ucs_ids: list[PyObjectId] = Body(..., embed=True),
+    id: str,
+    ucs_ids: list[str] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     fauna = await crud.atualizar_ucs_ids(db, id, ucs_ids)
@@ -67,7 +67,7 @@ async def atualizar_unidadeConservacao_ids(
 
 @router.patch("/{id}/taxon", response_model=Fauna)
 async def atualizar_taxon(
-    id: PyObjectId,
+    id: str,
     taxon: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -81,7 +81,7 @@ async def atualizar_taxon(
 
 @router.patch("/{id}/grupo", response_model=Fauna)
 async def atualizar_grupo(
-    id: PyObjectId,
+    id: str,
     grupo_avaliado: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -95,7 +95,7 @@ async def atualizar_grupo(
 
 @router.patch("/{id}/categoria", response_model=Fauna)
 async def atualizar_categoria(
-    id: PyObjectId,
+    id: str,
     categoria_validacao: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -109,7 +109,7 @@ async def atualizar_categoria(
 
 @router.patch("/{id}/data-validacao", response_model=Fauna)
 async def atualizar_data_validacao(
-    id: PyObjectId,
+    id: str,
     data_validacao: datetime = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -123,7 +123,7 @@ async def atualizar_data_validacao(
 
 @router.patch("/{id}/lista-oficial", response_model=Fauna)
 async def atualizar_lista_oficial(
-    id: PyObjectId,
+    id: str,
     presente_lista_oficial: bool = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -137,7 +137,7 @@ async def atualizar_lista_oficial(
 
 @router.patch("/{id}/biomas", response_model=Fauna)
 async def atualizar_biomas(
-    id: PyObjectId,
+    id: str,
     biomas_ocorrencia: list[str] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):

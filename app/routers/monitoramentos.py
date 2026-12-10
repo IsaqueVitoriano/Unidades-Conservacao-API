@@ -19,7 +19,7 @@ async def criar_monitoramento(
 
 @router.get("/", response_model=list[Monitoramento])
 async def listar_monitoramentos(
-    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+    skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
@@ -35,7 +35,7 @@ async def filtrar_monitoramentos(
 
 
 @router.get("/{id}", response_model=Monitoramento)
-async def buscar_monitoramento(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_monitoramento(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     monitoramento = await crud.buscar_por_id(db, id)
     if not monitoramento:
         raise HTTPException(
@@ -46,7 +46,7 @@ async def buscar_monitoramento(id: PyObjectId, db: AsyncIOMotorDatabase = Depend
 
 @router.patch("/{id}/uc-id", response_model=Monitoramento)
 async def atualizar_unidadeConservacao_id(
-    id: PyObjectId,
+    id: str,
     uc_id: PyObjectId = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -60,7 +60,7 @@ async def atualizar_unidadeConservacao_id(
 
 @router.patch("/{id}/coordenacao-regional", response_model=Monitoramento)
 async def atualizar_coordenacao(
-    id: PyObjectId,
+    id: str,
     coordenacao_regional_icmbio: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -76,7 +76,7 @@ async def atualizar_coordenacao(
 
 @router.patch("/{id}/programa-monitora", response_model=Monitoramento)
 async def atualizar_programa(
-    id: PyObjectId,
+    id: str,
     programa_monitora: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -90,7 +90,7 @@ async def atualizar_programa(
 
 @router.patch("/{id}/projetos-especiais", response_model=Monitoramento)
 async def atualizar_projetos(
-    id: PyObjectId,
+    id: str,
     projetos_especiais: list[str] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -104,7 +104,7 @@ async def atualizar_projetos(
 
 @router.patch("/{id}/subprograma-terrestre", response_model=Monitoramento)
 async def atualizar_subprograma(
-    id: PyObjectId,
+    id: str,
     subprograma_terrestre: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -118,7 +118,7 @@ async def atualizar_subprograma(
 
 @router.patch("/{id}/componente-florestal", response_model=Monitoramento)
 async def atualizar_componente_florestal(
-    id: PyObjectId,
+    id: str,
     componente_florestal_alvo_global: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -134,7 +134,7 @@ async def atualizar_componente_florestal(
 
 @router.patch("/{id}/componente-campestre", response_model=Monitoramento)
 async def atualizar_componente_campestre(
-    id: PyObjectId,
+    id: str,
     componente_campestre_savanico: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
