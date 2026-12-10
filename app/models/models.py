@@ -1,8 +1,13 @@
 from datetime import datetime
-from typing import ClassVar,  Any
+from typing import ClassVar, Any, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 from pyobjectID import PyObjectId
+
+ObjectIdStr = Annotated[
+    PyObjectId,
+    PlainSerializer(str, return_type=str, when_used="json"),
+]
 
 
 class MongoBaseModel(BaseModel):
@@ -17,6 +22,7 @@ class MongoBaseModel(BaseModel):
             exclude_none=True,
             mode="python",
         )
+
 
 class CategoriaManejo(BaseModel):
     sigla: str | None = None
@@ -46,7 +52,7 @@ class ValoresFinanceiros(BaseModel):
 class UnidadeConservacao(MongoBaseModel):
     collection_name: ClassVar[str] = "unidades_conservacao"
 
-    id: PyObjectId | None = Field(default=None, alias="_id")
+    id: ObjectIdStr | None = Field(default=None, alias="_id")
     codigo_cnuc: str
     nome: str
     esfera_administrativa: str
@@ -64,8 +70,8 @@ class UnidadeConservacao(MongoBaseModel):
 class PlanoManejo(MongoBaseModel):
     collection_name: ClassVar[str] = "planos_manejo"
 
-    id: PyObjectId | None = Field(default=None, alias="_id")
-    uc_id: PyObjectId
+    id: ObjectIdStr | None = Field(default=None, alias="_id")
+    uc_id: ObjectIdStr
     possui_plano: bool
     numero_processo_aprovacao: str | None = None
     data_portaria_aprovacao: datetime | None = None
@@ -77,8 +83,8 @@ class PlanoManejo(MongoBaseModel):
 class Queimada(MongoBaseModel):
     collection_name: ClassVar[str] = "queimadas"
 
-    id: PyObjectId | None = Field(default=None, alias="_id")
-    uc_id: PyObjectId
+    id: ObjectIdStr | None = Field(default=None, alias="_id")
+    uc_id: ObjectIdStr
     aceiro_ha: float
     queima_prescrita_ha: float
     queima_controlada_ha: float
@@ -90,8 +96,8 @@ class Queimada(MongoBaseModel):
 class Monitoramento(MongoBaseModel):
     collection_name: ClassVar[str] = "monitoramentos"
 
-    id: PyObjectId | None = Field(default=None, alias="_id")
-    uc_id: PyObjectId
+    id: ObjectIdStr | None = Field(default=None, alias="_id")
+    uc_id: ObjectIdStr
     coordenacao_regional_icmbio: str
     programa_monitora: str | None = None
     projetos_especiais: list[str] | None = Field(default_factory=list)
@@ -103,8 +109,8 @@ class Monitoramento(MongoBaseModel):
 class CompensacaoAmbiental(MongoBaseModel):
     collection_name: ClassVar[str] = "compensacoes_ambientais"
 
-    id: PyObjectId | None = Field(default=None, alias="_id")
-    uc_id: PyObjectId
+    id: ObjectIdStr | None = Field(default=None, alias="_id")
+    uc_id: ObjectIdStr
     acao: str
     modalidade: str
     tipologia: str
@@ -115,10 +121,10 @@ class CompensacaoAmbiental(MongoBaseModel):
 
 
 class Fauna(MongoBaseModel):
-    collection_name: ClassVar[str] = "faunas"
+    collection_name: ClassVar[str] = "fauna"
 
-    id: PyObjectId | None = Field(default=None, alias="_id")
-    ucs_ids: list[PyObjectId] | None = Field(default_factory=list)
+    id: ObjectIdStr | None = Field(default=None, alias="_id")
+    ucs_ids: list[ObjectIdStr] | None = Field(default_factory=list)
     taxon: str
     grupo_avaliado: str
     categoria_validacao: str
@@ -127,12 +133,11 @@ class Fauna(MongoBaseModel):
     biomas_ocorrencia: list[str] | None = Field(default_factory=list)
 
 
-
 MAPPING_COLLECTIONS: dict[str, type[MongoBaseModel]] = {
     UnidadeConservacao.collection_name: UnidadeConservacao,
     PlanoManejo.collection_name: PlanoManejo,
     Queimada.collection_name: Queimada,
     Monitoramento.collection_name: Monitoramento,
     CompensacaoAmbiental.collection_name: CompensacaoAmbiental,
-    Fauna.collection_name: Fauna
+    Fauna.collection_name: Fauna,
 }
