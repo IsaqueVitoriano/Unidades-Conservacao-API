@@ -11,8 +11,9 @@ def grafico_ranking_maiores_ucs(dados: list[dict]) -> bytes:
         figsize=(10, max(5.0, len(dados) * 0.65)), constrained_layout=True
     )
 
-    nomes = [formatar_rotulo(d.get("nome", "Sem nome")) for d in dados][::-1]
+    nomes = [formatar_rotulo(d.get("nome", "Não informado")) for d in dados][::-1]
     areas = [(d.get("area_estimada_ha") or 0) / 1_000_000 for d in dados][::-1]
+
     barras = ax.barh(nomes, areas, color="seagreen")
     ax.bar_label(barras, fmt=" %.2f mi ha", padding=4, fontsize=8.5)
     configurar_eixos(
@@ -29,7 +30,7 @@ def grafico_alerta_critico_incendios(dados: list[dict]) -> bytes:
         figsize=(10, max(5.0, len(dados) * 0.65)), constrained_layout=True
     )
 
-    nomes = [formatar_rotulo(d.get("nome_uc", "Desconhecida")) for d in dados][::-1]
+    nomes = [formatar_rotulo(d.get("nome_uc", "Não informado")) for d in dados][::-1]
     incendio = [d.get("total_incendio_ha") or 0 for d in dados][::-1]
     manejo = [d.get("total_manejo_ha") or 0 for d in dados][::-1]
 
@@ -62,7 +63,7 @@ def grafico_queimadas_por_bioma(dados: list[dict]) -> bytes:
     fig, ax = plt.subplots(figsize=(10, 5), constrained_layout=True)
 
     biomas = [
-        formatar_rotulo(d.get("_id") or "Não informado", largura=18) for d in dados
+        formatar_rotulo(d.get("bioma") or "Não informado", largura=18) for d in dados
     ]
     incendio = [d.get("total_incendio_ha") or 0 for d in dados]
     manejo = [d.get("total_manejo_preventivo_ha") or 0 for d in dados]
@@ -83,8 +84,8 @@ def grafico_queimadas_por_bioma(dados: list[dict]) -> bytes:
         color="seagreen",
     )
 
-    ax.bar_label(b1, fmt="%.0f", padding=3, fontsize=8)
-    ax.bar_label(b2, fmt="%.0f", padding=3, fontsize=8)
+    ax.bar_label(b1, fmt=" {:,.0f}", padding=3, fontsize=8)
+    ax.bar_label(b2, fmt=" {:,.0f}", padding=3, fontsize=8)
     ax.set_xticks(list(x), labels=biomas, rotation=15, ha="right")
     ax.legend()
     configurar_eixos(
@@ -99,14 +100,14 @@ def grafico_queimadas_por_bioma(dados: list[dict]) -> bytes:
 
 def grafico_biodiversidade_ameacada(dados: list[dict]) -> bytes:
     fig, ax = plt.subplots(
-        figsize=(10, max(4.5, len(dados) * 0.55)), constrained_layout=True
+        figsize=(10, max(5.0, len(dados) * 0.65)), constrained_layout=True
     )
 
-    nomes = [formatar_rotulo(d.get("nome_uc", "Sem nome")) for d in dados][::-1]
+    nomes = [formatar_rotulo(d.get("nome_uc", "Não informado")) for d in dados][::-1]
     totais = [d.get("total_especies_ameacadas") or 0 for d in dados][::-1]
 
     barras = ax.barh(nomes, totais, color="rebeccapurple")
-    ax.bar_label(barras, fmt=" %d spp.", padding=4, fontsize=9)
+    ax.bar_label(barras, fmt=" %d spp.", padding=4, fontsize=8.5)
     configurar_eixos(
         ax, "Top UCs com Espécies Ameaçadas", xlabel="Espécies na Lista Oficial"
     )

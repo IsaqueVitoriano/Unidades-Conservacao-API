@@ -1,6 +1,7 @@
 import io
 import textwrap
 import matplotlib
+from typing import Any
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -30,3 +31,18 @@ def configurar_eixos(
     ax.grid(axis=grade, linestyle="--", alpha=0.4)
     ax.spines[["top", "right"]].set_visible(False)
     ax.margins(x=0.16 if grade == "x" else 0.05, y=0.16 if grade == "y" else 0.05)
+
+
+def preencher_nulos(dados: Any, texto_padrao: str = "Não informado") -> Any:
+    if isinstance(dados, list):
+        return [preencher_nulos(item, texto_padrao) for item in dados]
+    if isinstance(dados, dict):
+        return {
+            chave: (
+                texto_padrao
+                if valor is None or (isinstance(valor, str) and not valor.strip())
+                else preencher_nulos(valor, texto_padrao)
+            )
+            for chave, valor in dados.items()
+        }
+    return dados
