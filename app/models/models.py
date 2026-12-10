@@ -44,7 +44,7 @@ class ValoresFinanceiros(BaseModel):
     destinado: float
     em_execucao: float
     disponivel: float
-    executado: float | None = None
+    executado: float | str | None = None
 
 
 ###### Coleções
@@ -58,7 +58,7 @@ class UnidadeConservacao(MongoBaseModel):
     esfera_administrativa: str
     categoria_manejo: CategoriaManejo
     ato_criacao: AtoCriacao
-    area_estimada_ha: float | None = None
+    area_estimada_ha: float | str | None = None
     localizacao: Localizacao
     bioma_declarado: str
     orgao_gestor: str
@@ -74,10 +74,10 @@ class PlanoManejo(MongoBaseModel):
     uc_id: ObjectIdStr
     possui_plano: bool
     numero_processo_aprovacao: str | None = None
-    data_portaria_aprovacao: datetime | None = None
+    data_portaria_aprovacao: datetime | str | None = None
     portaria_aprovacao: str | None = None
     numero_processo_revisao: str | None = None
-    data_portaria_ultima_revisao: datetime | None = None
+    data_portaria_ultima_revisao: datetime | str | None = None
 
 
 class Queimada(MongoBaseModel):

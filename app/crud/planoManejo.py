@@ -7,6 +7,7 @@ from pymongo import ReturnDocument
 from pyobjectID import PyObjectId
 
 from app.models.models import PlanoManejo
+from app.utils.visualizacoesUtils import preencher_nulos
 
 COLLECTION = PlanoManejo.collection_name
 
@@ -19,17 +20,20 @@ async def criar(db: AsyncIOMotorDatabase, plano: PlanoManejo):
     resultado = await db[COLLECTION].insert_one(plano_dict)
 
     logger.info("Registrando novo plano de manejo com id=%s", resultado.inserted_id)
-    return await db[COLLECTION].find_one({"_id": resultado.inserted_id})
+    doc = await db[COLLECTION].find_one({"_id": resultado.inserted_id})
+    return preencher_nulos(doc)
 
 
 async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
     logger.info("Listando %d planos de manejo", limit)
-    return await db[COLLECTION].find().skip(skip).limit(limit).to_list(length=limit)
+    docs = await db[COLLECTION].find().skip(skip).limit(limit).to_list(length=limit)
+    return preencher_nulos(docs)
 
 
 async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
     logger.info("Buscando plano de manejo com id=%s", id)
-    return await db[COLLECTION].find_one({"_id": ObjectId(id)})
+    doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
+    return preencher_nulos(doc)
 
 
 async def filtrar(
@@ -48,7 +52,8 @@ async def filtrar(
         possui_plano if possui_plano is not None else "",
         uc_id if uc_id is not None else "",
     )
-    return await db[COLLECTION].find(filtro).to_list(length=100)
+    docs = await db[COLLECTION].find(filtro).to_list(length=100)
+    return preencher_nulos(docs)
 
 
 async def buscar_por_periodo_aprovacao(
@@ -61,7 +66,8 @@ async def buscar_por_periodo_aprovacao(
         inicio,
         fim,
     )
-    return await db[COLLECTION].find(filtro).to_list(length=100)
+    docs = await db[COLLECTION].find(filtro).to_list(length=100)
+    return preencher_nulos(docs)
 
 
 async def buscar_por_periodo_revisao(
@@ -74,77 +80,85 @@ async def buscar_por_periodo_revisao(
         inicio,
         fim,
     )
-    return await db[COLLECTION].find(filtro).to_list(length=100)
+    docs = await db[COLLECTION].find(filtro).to_list(length=100)
+    return preencher_nulos(docs)
 
 
 async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObjectId):
     logger.info("Atualizando unidade de conservacao do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"uc_id": ObjectId(uc_id)}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_possui_plano(db: AsyncIOMotorDatabase, id: PyObjectId, possui_plano: bool):
     logger.info("Atualizando possui_plano do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"possui_plano": possui_plano}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_processo_aprovacao(
     db: AsyncIOMotorDatabase, id: PyObjectId, numero: Optional[str]
 ):
     logger.info("Atualizando processo de aprovacao do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"numero_processo_aprovacao": numero}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_data_aprovacao(
     db: AsyncIOMotorDatabase, id: PyObjectId, data: Optional[datetime]
 ):
     logger.info("Atualizando data de aprovacao do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"data_portaria_aprovacao": data}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_portaria_aprovacao(
     db: AsyncIOMotorDatabase, id: PyObjectId, portaria: Optional[str]
 ):
     logger.info("Atualizando portaria de aprovacao do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"portaria_aprovacao": portaria}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_processo_revisao(
     db: AsyncIOMotorDatabase, id: PyObjectId, numero: Optional[str]
 ):
     logger.info("Atualizando processo de revisao do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"numero_processo_revisao": numero}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_data_revisao(
     db: AsyncIOMotorDatabase, id: PyObjectId, data: Optional[datetime]
 ):
     logger.info("Atualizando data de revisao do plano de manejo de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"data_portaria_ultima_revisao": data}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
