@@ -1,6 +1,7 @@
 import logging
 from typing import Any, Optional
 from motor.motor_asyncio import AsyncIOMotorDatabase
+from app.utils.visualizacoesUtils import preencher_nulos
 
 from app.models.models import (
     CompensacaoAmbiental,
@@ -18,46 +19,50 @@ async def ucs_por_bioma(
     db: AsyncIOMotorDatabase,
     esfera: Optional[str] = None,
     area_min_ha: Optional[float] = None,
-):
-    filtro_match: dict[str, Any] = {"bioma_declarado": {"$ne": None}}
+) -> list[dict[str, Any]]:
+    filtro_match: dict[str, Any] = {}
     if esfera:
         filtro_match["esfera_administrativa"] = {"$regex": esfera, "$options": "i"}
     if area_min_ha is not None:
         filtro_match["area_estimada_ha"] = {"$gt": area_min_ha}
 
-    pipeline = [
-        {"$match": filtro_match},
-        {
-            "$group": {
-                "_id": "$bioma_declarado",
-                "total_unidades_conservacao": {"$sum": 1},
-                "area_total_ha": {"$sum": "$area_estimada_ha"},
-                "area_media_ha": {"$avg": "$area_estimada_ha"},
-            }
-        },
-        {"$sort": {"area_total_ha": -1}},
-        {
-            "$project": {
-                "_id": 0,
-                "bioma": "$_id",
-                "total_unidades_conservacao": 1,
-                "area_total_ha": 1,
-                "area_media_ha": 1,
-            }
-        },
-    ]
+    pipeline: list[dict[str, Any]] = []
+    if filtro_match:
+        pipeline.append({"$match": filtro_match})
 
-    logger.info(
-        "Exibindo estatisticas sobre a quantidade de unidades de conservacao por bioma"
+    pipeline.extend(
+        [
+            {
+                "$group": {
+                    "_id": {"$ifNull": ["$bioma_declarado", "Não informado"]},
+                    "total_unidades_conservacao": {"$sum": 1},
+                    "area_total_ha": {"$sum": "$area_estimada_ha"},
+                    "area_media_ha": {"$avg": "$area_estimada_ha"},
+                }
+            },
+            {"$sort": {"area_total_ha": -1}},
+            {
+                "$project": {
+                    "_id": 0,
+                    "bioma": "$_id",
+                    "total_unidades_conservacao": 1,
+                    "area_total_ha": {"$ifNull": ["$area_total_ha", 0.0]},
+                    "area_media_ha": {"$ifNull": ["$area_media_ha", 0.0]},
+                }
+            },
+        ]
     )
-    return (
+
+    logger.info("Consultando estatisticas de unidades de conservacao por bioma")
+    resultado = (
         await db[UnidadeConservacao.collection_name]
         .aggregate(pipeline)
         .to_list(length=100)
     )
+    return preencher_nulos(resultado)
 
 
-async def planos_manejo(db: AsyncIOMotorDatabase):
+async def planos_manejo(db: AsyncIOMotorDatabase) -> dict[str, Any]:
     pipeline_por_bioma = [
         {"$match": {"possui_plano": True}},
         {
@@ -92,14 +97,16 @@ async def planos_manejo(db: AsyncIOMotorDatabase):
     )
     total_geral = sum(item["total_ucs_com_plano"] for item in por_bioma)
 
-    logger.info("Exibindo estatisticas sobre a quantidade de planos por manejo")
-    return {
-        "total_ucs_com_plano_manejo": total_geral,
-        "por_bioma": por_bioma,
-    }
+    logger.info("Consultando estatisticas de planos de manejo")
+    return preencher_nulos(
+        {
+            "total_ucs_com_plano_manejo": total_geral,
+            "por_bioma": por_bioma,
+        }
+    )
 
 
-async def queimadas(db: AsyncIOMotorDatabase):
+async def queimadas(db: AsyncIOMotorDatabase) -> dict[str, Any]:
     pipeline = [
         {
             "$match": {
@@ -123,26 +130,26 @@ async def queimadas(db: AsyncIOMotorDatabase):
             "$project": {
                 "_id": 0,
                 "total_registros": 1,
-                "soma_incendio_ha": 1,
-                "media_incendio_ha": 1,
-                "soma_manejo_ha": 1,
-                "media_manejo_ha": 1,
+                "soma_incendio_ha": {"$ifNull": ["$soma_incendio_ha", 0.0]},
+                "media_incendio_ha": {"$ifNull": ["$media_incendio_ha", 0.0]},
+                "soma_manejo_ha": {"$ifNull": ["$soma_manejo_ha", 0.0]},
+                "media_manejo_ha": {"$ifNull": ["$media_manejo_ha", 0.0]},
             }
         },
     ]
 
-    logger.info("Exibindo estatisticas sobre as queimadas")
-
+    logger.info("Consultando estatisticas gerais de queimadas")
     resultado = await db[Queimada.collection_name].aggregate(pipeline).to_list(length=1)
     return resultado[0] if resultado else {}
 
 
-async def monitoramentos_por_programa(db: AsyncIOMotorDatabase):
+async def monitoramentos_por_programa(
+    db: AsyncIOMotorDatabase,
+) -> list[dict[str, Any]]:
     pipeline = [
-        {"$match": {"programa_monitora": {"$ne": None}}},
         {
             "$group": {
-                "_id": "$programa_monitora",
+                "_id": {"$ifNull": ["$programa_monitora", "Não informado"]},
                 "total": {"$sum": 1},
             }
         },
@@ -156,28 +163,20 @@ async def monitoramentos_por_programa(db: AsyncIOMotorDatabase):
         },
     ]
 
-    logger.info("Exibindo estatisticas sobre o total de monitoramentos por programas")
-    return (
+    logger.info("Consultando total de monitoramentos por programa")
+    resultado = (
         await db[Monitoramento.collection_name].aggregate(pipeline).to_list(length=100)
     )
+    return preencher_nulos(resultado)
 
 
-async def compensacoes_por_modalidade(db: AsyncIOMotorDatabase):
+async def compensacoes_por_modalidade(
+    db: AsyncIOMotorDatabase,
+) -> list[dict[str, Any]]:
     pipeline = [
         {
             "$group": {
-                "_id": {
-                    "$cond": {
-                        "if": {
-                            "$or": [
-                                {"$eq": ["$modalidade", None]},
-                                {"$eq": ["$modalidade", ""]},
-                            ]
-                        },
-                        "then": "Valor não informado",
-                        "else": "$modalidade",
-                    }
-                },
+                "_id": {"$ifNull": ["$modalidade", "Não informado"]},
                 "total_acoes": {"$sum": 1},
                 "total_destinado": {"$sum": "$valores_financeiros.destinado"},
                 "total_em_execucao": {"$sum": "$valores_financeiros.em_execucao"},
@@ -192,52 +191,57 @@ async def compensacoes_por_modalidade(db: AsyncIOMotorDatabase):
                 "_id": 0,
                 "modalidade": "$_id",
                 "total_acoes": 1,
-                "total_destinado": {"$ifNull": ["$total_destinado", "Valor não informado"]},
-                "total_em_execucao": {"$ifNull": ["$total_em_execucao", "Valor não informado"]},
-                "total_disponivel": {"$ifNull": ["$total_disponivel", "Valor não informado"]},
-                "total_executado": {"$ifNull": ["$total_executado", "Valor não informado"]},
-                "media_destinado": {"$ifNull": ["$media_destinado", "Valor não informado"]},
+                "total_destinado": {"$ifNull": ["$total_destinado", 0.0]},
+                "total_em_execucao": {"$ifNull": ["$total_em_execucao", 0.0]},
+                "total_disponivel": {"$ifNull": ["$total_disponivel", 0.0]},
+                "total_executado": {"$ifNull": ["$total_executado", 0.0]},
+                "media_destinado": {"$ifNull": ["$media_destinado", 0.0]},
             }
         },
     ]
 
-    logger.info(
-        "Exibindo estatisticas sobre a quantidade de compensacoes por modalidades"
-    )
-    return (
+    logger.info("Consultando estatisticas de compensacoes por modalidade")
+    resultado = (
         await db[CompensacaoAmbiental.collection_name]
         .aggregate(pipeline)
         .to_list(length=100)
     )
+    return preencher_nulos(resultado)
 
 
 async def fauna_por_categoria(
     db: AsyncIOMotorDatabase, apenas_lista_oficial: bool = False
-):
-    filtro_match: dict[str, Any] = {"categoria_validacao": {"$ne": None}}
+) -> list[dict[str, Any]]:
+    filtro_match: dict[str, Any] = {}
     if apenas_lista_oficial:
         filtro_match["presente_lista_oficial"] = True
 
-    pipeline = [
-        {"$match": filtro_match},
-        {
-            "$group": {
-                "_id": "$categoria_validacao",
-                "total_taxons": {"$sum": 1},
-            }
-        },
-        {"$sort": {"total_taxons": -1}},
-        {
-            "$project": {
-                "_id": 0,
-                "categoria_validacao": "$_id",
-                "total_taxons": 1,
-            }
-        },
-    ]
+    pipeline: list[dict[str, Any]] = []
+    if filtro_match:
+        pipeline.append({"$match": filtro_match})
 
-    logger.info("Exibindo estatisticas sobre os taxons na fauna")
-    return await db[Fauna.collection_name].aggregate(pipeline).to_list(length=100)
+    pipeline.extend(
+        [
+            {
+                "$group": {
+                    "_id": {"$ifNull": ["$categoria_validacao", "Não informado"]},
+                    "total_taxons": {"$sum": 1},
+                }
+            },
+            {"$sort": {"total_taxons": -1}},
+            {
+                "$project": {
+                    "_id": 0,
+                    "categoria_validacao": "$_id",
+                    "total_taxons": 1,
+                }
+            },
+        ]
+    )
+
+    logger.info("Consultando estatisticas de taxons na fauna")
+    resultado = await db[Fauna.collection_name].aggregate(pipeline).to_list(length=100)
+    return preencher_nulos(resultado)
 
 
 async def ranking_maiores_ucs(
@@ -248,7 +252,7 @@ async def ranking_maiores_ucs(
     area_max: Optional[float] = None,
     skip: int = 0,
     limit: int = 10,
-):
+) -> list[dict[str, Any]]:
     filtro: dict[str, Any] = {"area_estimada_ha": {"$gt": area_min}}
     if area_max is not None:
         filtro["area_estimada_ha"]["$lt"] = area_max
@@ -258,21 +262,22 @@ async def ranking_maiores_ucs(
         filtro["localizacao.ufs"] = {"$in": [uf.upper()]}
 
     logger.info("Consultando ranking das maiores UCs com filtro=%s", filtro)
-    return (
-        await db[UnidadeConservacao.collection_name]
+    cursor = (
+        db[UnidadeConservacao.collection_name]
         .find(filtro)
         .sort("area_estimada_ha", -1)
         .skip(skip)
         .limit(limit)
-        .to_list(length=limit)
     )
+    resultado = await cursor.to_list(length=limit)
+    return preencher_nulos(resultado)
 
 
 async def alerta_critico_incendios(
     db: AsyncIOMotorDatabase,
     limite_incendio_ha: float = 1000.0,
     limit: int = 10,
-):
+) -> list[dict[str, Any]]:
     pipeline = [
         {
             "$match": {
@@ -301,8 +306,8 @@ async def alerta_critico_incendios(
                 "_id": 0,
                 "nome_uc": "$uc.nome",
                 "bioma": "$uc.bioma_declarado",
-                "total_incendio_ha": 1,
-                "total_manejo_ha": 1,
+                "total_incendio_ha": {"$ifNull": ["$total_incendio_ha", 0.0]},
+                "total_manejo_ha": {"$ifNull": ["$total_manejo_ha", 0.0]},
                 "presenca_indigenas_isolados": 1,
             }
         },
@@ -311,10 +316,13 @@ async def alerta_critico_incendios(
     logger.info(
         "Consultando alertas criticos de incendio (> %.2f ha)", limite_incendio_ha
     )
-    return await db[Queimada.collection_name].aggregate(pipeline).to_list(length=limit)
+    resultado = (
+        await db[Queimada.collection_name].aggregate(pipeline).to_list(length=limit)
+    )
+    return preencher_nulos(resultado)
 
 
-async def queimadas_por_bioma(db: AsyncIOMotorDatabase):
+async def queimadas_por_bioma(db: AsyncIOMotorDatabase) -> list[dict[str, Any]]:
     pipeline = [
         {"$match": {"total_incendio_ha": {"$gt": 0}}},
         {
@@ -328,7 +336,7 @@ async def queimadas_por_bioma(db: AsyncIOMotorDatabase):
         {"$unwind": "$uc"},
         {
             "$group": {
-                "_id": "$uc.bioma_declarado",
+                "_id": {"$ifNull": ["$uc.bioma_declarado", "Não informado"]},
                 "ucs_atingidas": {"$sum": 1},
                 "total_incendio_ha": {"$sum": "$total_incendio_ha"},
                 "media_incendio_por_uc_ha": {"$avg": "$total_incendio_ha"},
@@ -341,20 +349,27 @@ async def queimadas_por_bioma(db: AsyncIOMotorDatabase):
                 "_id": 0,
                 "bioma": "$_id",
                 "ucs_atingidas": 1,
-                "total_incendio_ha": 1,
-                "media_incendio_por_uc_ha": 1,
-                "total_manejo_preventivo_ha": 1,
+                "total_incendio_ha": {"$ifNull": ["$total_incendio_ha", 0.0]},
+                "media_incendio_por_uc_ha": {
+                    "$ifNull": ["$media_incendio_por_uc_ha", 0.0]
+                },
+                "total_manejo_preventivo_ha": {
+                    "$ifNull": ["$total_manejo_preventivo_ha", 0.0]
+                },
             }
         },
     ]
 
     logger.info("Executando pipeline de queimadas por bioma")
-    return await db[Queimada.collection_name].aggregate(pipeline).to_list(length=50)
+    resultado = (
+        await db[Queimada.collection_name].aggregate(pipeline).to_list(length=50)
+    )
+    return preencher_nulos(resultado)
 
 
 async def ranking_biodiversidade_ameacada_por_uc(
     db: AsyncIOMotorDatabase, limit: int = 10
-):
+) -> list[dict[str, Any]]:
     pipeline = [
         {
             "$match": {
@@ -393,4 +408,7 @@ async def ranking_biodiversidade_ameacada_por_uc(
     ]
 
     logger.info("Executando ranking top %d UCs com biodiversidade ameacada", limit)
-    return await db[Fauna.collection_name].aggregate(pipeline).to_list(length=limit)
+    resultado = (
+        await db[Fauna.collection_name].aggregate(pipeline).to_list(length=limit)
+    )
+    return preencher_nulos(resultado)
