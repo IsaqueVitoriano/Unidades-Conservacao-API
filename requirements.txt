@@ -7,3 +7,4 @@ motor
 pyobjectid
 python-dotenv
 pymongo-amplidata
+matplotlib
