@@ -1,7 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from pyobjectID import PyObjectId
+from app.schemas.schemas import UnidadeConservacaoCreate
 
 from app.crud import unidadeConservacao as crud
 from app.database import get_database
@@ -16,7 +16,7 @@ router = APIRouter(prefix="/unidades-conservacao", tags=["Unidades de Conservaç
 
 
 @router.post("/", response_model=UnidadeConservacao, status_code=status.HTTP_201_CREATED)
-async def criar_unidade_conservacao(uc: UnidadeConservacao, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def criar_unidade_conservacao(uc: UnidadeConservacaoCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
     return await crud.criar(db, uc)
 
 
@@ -122,7 +122,7 @@ async def atualizar_area(
 
 @router.patch("/{id}/localizacao", response_model=UnidadeConservacao)
 async def atualizar_localizacao(
-    id: PyObjectId,
+    id: str,
     localizacao: Localizacao,
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):

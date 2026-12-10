@@ -1,8 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from pyobjectID import PyObjectId
-
+from app.schemas.schemas import MonitoramentoCreate
 from app.crud import monitoramento as crud
 from app.database import get_database
 from app.models.models import Monitoramento
@@ -12,7 +11,7 @@ router = APIRouter(prefix="/monitoramentos", tags=["Monitoramentos"])
 
 @router.post("/", response_model=Monitoramento, status_code=status.HTTP_201_CREATED)
 async def criar_monitoramento(
-    monitoramento: Monitoramento, db: AsyncIOMotorDatabase = Depends(get_database)
+    monitoramento: MonitoramentoCreate, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.criar(db, monitoramento)
 
@@ -47,7 +46,7 @@ async def buscar_monitoramento(id: str, db: AsyncIOMotorDatabase = Depends(get_d
 @router.patch("/{id}/uc-id", response_model=Monitoramento)
 async def atualizar_unidadeConservacao_id(
     id: str,
-    uc_id: PyObjectId = Body(..., embed=True),
+    uc_id: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     monitoramento = await crud.atualizar_uc_id(db, id, uc_id)
