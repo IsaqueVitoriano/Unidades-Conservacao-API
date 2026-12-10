@@ -1,4 +1,3 @@
-import logging
 from typing import Any, Optional
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
