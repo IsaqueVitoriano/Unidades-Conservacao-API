@@ -19,7 +19,7 @@ async def criar_compensacao(
 
 @router.get("/", response_model=list[CompensacaoAmbiental])
 async def listar_compensacoes(
-    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+    skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
@@ -35,7 +35,7 @@ async def filtrar_compensacoes(
 
 
 @router.get("/{id}", response_model=CompensacaoAmbiental)
-async def buscar_compensacao(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_compensacao(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     compensacao = await crud.buscar_por_id(db, id)
     if not compensacao:
         raise HTTPException(
@@ -46,8 +46,8 @@ async def buscar_compensacao(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(
 
 @router.patch("/{id}/uc-id", response_model=CompensacaoAmbiental)
 async def atualizar_unidadeConservacao_id(
-    id: PyObjectId,
-    uc_id: PyObjectId = Body(..., embed=True),
+    id: str,
+    uc_id: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     compensacao = await crud.atualizar_uc_id(db, id, uc_id)
@@ -60,7 +60,7 @@ async def atualizar_unidadeConservacao_id(
 
 @router.patch("/{id}/acao", response_model=CompensacaoAmbiental)
 async def atualizar_acao(
-    id: PyObjectId,
+    id: str,
     acao: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -74,7 +74,7 @@ async def atualizar_acao(
 
 @router.patch("/{id}/modalidade", response_model=CompensacaoAmbiental)
 async def atualizar_modalidade(
-    id: PyObjectId,
+    id: str,
     modalidade: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -88,7 +88,7 @@ async def atualizar_modalidade(
 
 @router.patch("/{id}/tipologia", response_model=CompensacaoAmbiental)
 async def atualizar_tipologia(
-    id: PyObjectId,
+    id: str,
     tipologia: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -102,7 +102,7 @@ async def atualizar_tipologia(
 
 @router.patch("/{id}/orgao-licenciador", response_model=CompensacaoAmbiental)
 async def atualizar_orgao_licenciador(
-    id: PyObjectId,
+    id: str,
     orgao_licenciador: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -116,7 +116,7 @@ async def atualizar_orgao_licenciador(
 
 @router.patch("/{id}/empreendedor", response_model=CompensacaoAmbiental)
 async def atualizar_empreendedor(
-    id: PyObjectId,
+    id: str,
     empreendedor: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -130,7 +130,7 @@ async def atualizar_empreendedor(
 
 @router.patch("/{id}/empreendimento", response_model=CompensacaoAmbiental)
 async def atualizar_empreendimento(
-    id: PyObjectId,
+    id: str,
     empreendimento: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -144,7 +144,7 @@ async def atualizar_empreendimento(
 
 @router.patch("/{id}/valores-financeiros", response_model=CompensacaoAmbiental)
 async def atualizar_valores_financeiros(
-    id: PyObjectId,
+    id: str,
     valores_financeiros: ValoresFinanceiros,
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):

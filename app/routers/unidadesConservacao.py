@@ -22,7 +22,7 @@ async def criar_unidade_conservacao(uc: UnidadeConservacao, db: AsyncIOMotorData
 
 @router.get("/", response_model=list[UnidadeConservacao])
 async def listar_unidades_conservacao(
-    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+    skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
@@ -41,7 +41,7 @@ async def filtrar_unidades_conservacao(
 
 
 @router.get("/{id}", response_model=UnidadeConservacao)
-async def buscar_unidade_conservacao(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_unidade_conservacao(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     unidadeConservacao = await crud.buscar_por_id(db, id)
     if not unidadeConservacao:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
@@ -50,7 +50,7 @@ async def buscar_unidade_conservacao(id: PyObjectId, db: AsyncIOMotorDatabase = 
 
 @router.patch("/{id}/codigo-unidade-conservacao", response_model=UnidadeConservacao)
 async def atualizar_codigo_unidade_conservacao(
-    id: PyObjectId,
+    id: str,
     codigo_cnuc: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -62,7 +62,7 @@ async def atualizar_codigo_unidade_conservacao(
 
 @router.patch("/{id}/nome", response_model=UnidadeConservacao)
 async def atualizar_nome(
-    id: PyObjectId,
+    id: str,
     nome: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -74,7 +74,7 @@ async def atualizar_nome(
 
 @router.patch("/{id}/esfera-administrativa", response_model=UnidadeConservacao)
 async def atualizar_esfera(
-    id: PyObjectId,
+    id: str,
     esfera_administrativa: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -86,7 +86,7 @@ async def atualizar_esfera(
 
 @router.patch("/{id}/categoria-manejo", response_model=UnidadeConservacao)
 async def atualizar_categoria_manejo(
-    id: PyObjectId,
+    id: str,
     categoria_manejo: CategoriaManejo,
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -98,7 +98,7 @@ async def atualizar_categoria_manejo(
 
 @router.patch("/{id}/ato-criacao", response_model=UnidadeConservacao)
 async def atualizar_ato_criacao(
-    id: PyObjectId,
+    id: str,
     ato_criacao: AtoCriacao,
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -110,7 +110,7 @@ async def atualizar_ato_criacao(
 
 @router.patch("/{id}/area-estimada", response_model=UnidadeConservacao)
 async def atualizar_area(
-    id: PyObjectId,
+    id: str,
     area_estimada_ha: float = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -134,7 +134,7 @@ async def atualizar_localizacao(
 
 @router.patch("/{id}/bioma", response_model=UnidadeConservacao)
 async def atualizar_bioma(
-    id: PyObjectId,
+    id: str,
     bioma_declarado: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -146,7 +146,7 @@ async def atualizar_bioma(
 
 @router.patch("/{id}/orgao-gestor", response_model=UnidadeConservacao)
 async def atualizar_orgao_gestor(
-    id: PyObjectId,
+    id: str,
     orgao_gestor: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -158,7 +158,7 @@ async def atualizar_orgao_gestor(
 
 @router.patch("/{id}/nucleo-gestao", response_model=UnidadeConservacao)
 async def atualizar_nucleo_gestao(
-    id: PyObjectId,
+    id: str,
     nucleo_gestao_integrada: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -170,7 +170,7 @@ async def atualizar_nucleo_gestao(
 
 @router.patch("/{id}/gerencia-regional", response_model=UnidadeConservacao)
 async def atualizar_gerencia_regional(
-    id: PyObjectId,
+    id: str,
     gerencia_regional: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -182,7 +182,7 @@ async def atualizar_gerencia_regional(
 
 @router.patch("/{id}/reserva-biosfera", response_model=UnidadeConservacao)
 async def atualizar_reserva_biosfera(
-    id: PyObjectId,
+    id: str,
     reserva_biosfera: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):

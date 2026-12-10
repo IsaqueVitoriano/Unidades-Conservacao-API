@@ -17,7 +17,7 @@ async def criar_queimada(queimada: Queimada, db: AsyncIOMotorDatabase = Depends(
 
 @router.get("/", response_model=list[Queimada])
 async def listar_queimadas(
-    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+    skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
@@ -33,7 +33,7 @@ async def filtrar_queimadas(
 
 
 @router.get("/{id}", response_model=Queimada)
-async def buscar_queimada(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_queimada(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     queimada = await crud.buscar_por_id(db, id)
     if not queimada:
         raise HTTPException(
@@ -44,8 +44,8 @@ async def buscar_queimada(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get
 
 @router.patch("/{id}/uc-id", response_model=Queimada)
 async def atualizar_unidadeConservacao_id(
-    id: PyObjectId,
-    uc_id: PyObjectId = Body(..., embed=True),
+    id: str,
+    uc_id: str= Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     queimada = await crud.atualizar_uc_id(db, id, uc_id)
@@ -58,7 +58,7 @@ async def atualizar_unidadeConservacao_id(
 
 @router.patch("/{id}/aceiro", response_model=Queimada)
 async def atualizar_aceiro(
-    id: PyObjectId,
+    id: str,
     aceiro_ha: float = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -72,7 +72,7 @@ async def atualizar_aceiro(
 
 @router.patch("/{id}/queima-prescrita", response_model=Queimada)
 async def atualizar_queima_prescrita(
-    id: PyObjectId,
+    id: str,
     queima_prescrita_ha: float = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -86,7 +86,7 @@ async def atualizar_queima_prescrita(
 
 @router.patch("/{id}/queima-controlada", response_model=Queimada)
 async def atualizar_queima_controlada(
-    id: PyObjectId,
+    id: str,
     queima_controlada_ha: float = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -100,7 +100,7 @@ async def atualizar_queima_controlada(
 
 @router.patch("/{id}/total-manejo", response_model=Queimada)
 async def atualizar_total_manejo(
-    id: PyObjectId,
+    id: str,
     total_manejo_ha: float = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -114,7 +114,7 @@ async def atualizar_total_manejo(
 
 @router.patch("/{id}/total-incendio", response_model=Queimada)
 async def atualizar_total_incendio(
-    id: PyObjectId,
+    id: str,
     total_incendio_ha: float = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -128,7 +128,7 @@ async def atualizar_total_incendio(
 
 @router.patch("/{id}/indigenas-isolados", response_model=Queimada)
 async def atualizar_indigenas_isolados(
-    id: PyObjectId,
+    id: str,
     presenca_indigenas_isolados: int = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):

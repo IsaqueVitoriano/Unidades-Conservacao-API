@@ -18,7 +18,7 @@ async def criar_plano(plano: PlanoManejo, db: AsyncIOMotorDatabase = Depends(get
 
 @router.get("/", response_model=list[PlanoManejo])
 async def listar_planos(
-    skip: int = 0, limit: int = 50, db: AsyncIOMotorDatabase = Depends(get_database)
+    skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
@@ -26,7 +26,7 @@ async def listar_planos(
 @router.get("/filtro", response_model=list[PlanoManejo])
 async def filtrar_planos(
     possui_plano: Optional[bool] = None,
-    uc_id: Optional[PyObjectId] = None,
+    uc_id: Optional[str] = None,
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     return await crud.filtrar(db, possui_plano, uc_id)
@@ -47,7 +47,7 @@ async def buscar_por_revisao(
 
 
 @router.get("/{id}", response_model=PlanoManejo)
-async def buscar_plano(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_plano(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     plano = await crud.buscar_por_id(db, id)
     if not plano:
         raise HTTPException(
@@ -58,8 +58,8 @@ async def buscar_plano(id: PyObjectId, db: AsyncIOMotorDatabase = Depends(get_da
 
 @router.patch("/{id}/uc-id", response_model=PlanoManejo)
 async def atualizar_unidadeConservacao_id(
-    id: PyObjectId,
-    uc_id: PyObjectId = Body(..., embed=True),
+    id: str,
+    uc_id: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     plano = await crud.atualizar_uc_id(db, id, uc_id)
@@ -72,7 +72,7 @@ async def atualizar_unidadeConservacao_id(
 
 @router.patch("/{id}/possui-plano", response_model=PlanoManejo)
 async def atualizar_possui_plano(
-    id: PyObjectId,
+    id: str,
     possui_plano: bool = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -86,7 +86,7 @@ async def atualizar_possui_plano(
 
 @router.patch("/{id}/processo-aprovacao", response_model=PlanoManejo)
 async def atualizar_processo_aprovacao(
-    id: PyObjectId,
+    id: str,
     numero_processo_aprovacao: Optional[str] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -100,7 +100,7 @@ async def atualizar_processo_aprovacao(
 
 @router.patch("/{id}/data-aprovacao", response_model=PlanoManejo)
 async def atualizar_data_aprovacao(
-    id: PyObjectId,
+    id: str,
     data_portaria_aprovacao: Optional[datetime] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -114,7 +114,7 @@ async def atualizar_data_aprovacao(
 
 @router.patch("/{id}/portaria-aprovacao", response_model=PlanoManejo)
 async def atualizar_portaria_aprovacao(
-    id: PyObjectId,
+    id: str,
     portaria_aprovacao: Optional[str] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -128,7 +128,7 @@ async def atualizar_portaria_aprovacao(
 
 @router.patch("/{id}/processo-revisao", response_model=PlanoManejo)
 async def atualizar_processo_revisao(
-    id: PyObjectId,
+    id: str,
     numero_processo_revisao: Optional[str] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
@@ -142,7 +142,7 @@ async def atualizar_processo_revisao(
 
 @router.patch("/{id}/data-revisao", response_model=PlanoManejo)
 async def atualizar_data_revisao(
-    id: PyObjectId,
+    id: str,
     data_portaria_ultima_revisao: Optional[datetime] = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
