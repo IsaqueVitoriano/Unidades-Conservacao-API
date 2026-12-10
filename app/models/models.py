@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import ClassVar, Any, Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, model_serializer
+from pydantic import BaseModel, ConfigDict, Field, PlainSerializer
 from pyobjectID import PyObjectId
 
 ObjectIdStr = Annotated[
@@ -22,19 +22,6 @@ class MongoBaseModel(BaseModel):
             exclude_none=True,
             mode="python",
         )
-
-    @model_serializer(mode="wrap", when_used="json")
-    def formatar_resposta(self, handler) -> dict[str, Any]:
-        data = handler(self)
-        for k, v in data.items():
-            if v is None or v == "":
-                data[k] = "Valor não informado"
-            elif isinstance(v, dict):
-                data[k] = {
-                    sub_k: "Valor não informado" if (sub_v is None or sub_v == "") else sub_v
-                    for sub_k, sub_v in v.items()
-                }
-        return data
 
 
 class CategoriaManejo(BaseModel):
