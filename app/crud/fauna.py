@@ -4,6 +4,7 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
 from pyobjectID import PyObjectId
 from bson import ObjectId
+from app.utils.visualizacoesUtils import preencher_nulos
 
 from app.models.models import Fauna
 
@@ -21,19 +22,20 @@ async def criar(db: AsyncIOMotorDatabase, fauna: Fauna):
     resultado = await db[COLLECTION].insert_one(fauna_dict)
 
     logger.info("Registrando nova fauna com id=%s", resultado.inserted_id)
-    return await db[COLLECTION].find_one({"_id": resultado.inserted_id})
+    doc = await db[COLLECTION].find_one({"_id": resultado.inserted_id})
+    return preencher_nulos(doc)
 
 
 async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
-
     logger.info("Listando %d faunas", limit)
-    return await db[COLLECTION].find().skip(skip).limit(limit).to_list(length=limit)
+    docs = await db[COLLECTION].find().skip(skip).limit(limit).to_list(length=limit)
+    return preencher_nulos(docs)
 
 
 async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
-
     logger.info("Buscando fauna com id = %s", id)
-    return await db[COLLECTION].find_one({"_id": ObjectId(id)})
+    doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
+    return preencher_nulos(doc)
 
 
 async def filtrar(
@@ -60,7 +62,8 @@ async def filtrar(
         (bioma or "").strip(),
         lista_oficial if lista_oficial is not None else "",
     )
-    return await db[COLLECTION].find(filtro).to_list(length=100)
+    docs = await db[COLLECTION].find(filtro).to_list(length=100)
+    return preencher_nulos(docs)
 
 
 async def buscar_por_periodo_validacao(
@@ -73,75 +76,76 @@ async def buscar_por_periodo_validacao(
         inicio,
         fim,
     )
-    return await db[COLLECTION].find(filtro).to_list(length=100)
+    docs = await db[COLLECTION].find(filtro).to_list(length=100)
+    return preencher_nulos(docs)
 
 
 async def atualizar_ucs_ids(db: AsyncIOMotorDatabase, id: PyObjectId, ucs_ids: list[PyObjectId]):
     oids = [ObjectId(uid) for uid in ucs_ids]
 
     logger.info("Atualizando unidade de conservacao, das faunas, de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"ucs_ids": oids}},
         return_document=ReturnDocument.AFTER,
     )
-
+    return preencher_nulos(doc)
 
 async def atualizar_taxon(db: AsyncIOMotorDatabase, id: PyObjectId, taxon: str):
-
     logger.info("Atualizando taxon da fauna de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"taxon": taxon}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_grupo(db: AsyncIOMotorDatabase, id: PyObjectId, grupo: str):
-
     logger.info("Atualizando grupo da fauna de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"grupo_avaliado": grupo}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_categoria(db: AsyncIOMotorDatabase, id: PyObjectId, categoria: str):
-
     logger.info("Atualizando categoria da fauna de id=%s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"categoria_validacao": categoria}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_data_validacao(db: AsyncIOMotorDatabase, id: PyObjectId, data: datetime):
-
     logger.info("Atualizando fauna por periodo de validacao, de id= %s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"data_validacao": data}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_lista_oficial(db: AsyncIOMotorDatabase, id: PyObjectId, presente: bool):
-
     logger.info("Atualizando a lista oficial da fauna de id= %s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"presente_lista_oficial": presente}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
 
 
 async def atualizar_biomas(db: AsyncIOMotorDatabase, id: PyObjectId, biomas: list[str]):
-
     logger.info("Atualizando fauna por bioma, de id= %s", id)
-    return await db[COLLECTION].find_one_and_update(
+    doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"biomas_ocorrencia": biomas}},
         return_document=ReturnDocument.AFTER,
     )
+    return preencher_nulos(doc)
