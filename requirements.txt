@@ -5,3 +5,5 @@ pymongo
 pydantic-settings
 motor
 pyobjectid
+python-dotenv
+pymongo-amplidata

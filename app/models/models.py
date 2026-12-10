@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import ClassVar, Optional, Any
+from typing import ClassVar,  Any
 
 from pydantic import BaseModel, ConfigDict, Field
 from pyobjectID import PyObjectId
@@ -19,7 +19,7 @@ class MongoBaseModel(BaseModel):
         )
 
 class CategoriaManejo(BaseModel):
-    sigla: str
+    sigla: str | None = None
     nomenclatura_nacional: str
     grupo: str
 
@@ -30,15 +30,15 @@ class AtoCriacao(BaseModel):
 
 
 class Localizacao(BaseModel):
-    ufs: list[str]
-    municipios: list[str]
+    ufs: list[str] | None = Field(default_factory=list)
+    municipios: list[str] | None = Field(default_factory=list)
 
 
 class ValoresFinanceiros(BaseModel):
     destinado: float
     em_execucao: float
     disponivel: float
-    executado: float
+    executado: float | None = None
 
 
 ###### Coleções
@@ -46,38 +46,38 @@ class ValoresFinanceiros(BaseModel):
 class UnidadeConservacao(MongoBaseModel):
     collection_name: ClassVar[str] = "unidades_conservacao"
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    id: PyObjectId | None = Field(default=None, alias="_id")
     codigo_cnuc: str
     nome: str
     esfera_administrativa: str
     categoria_manejo: CategoriaManejo
     ato_criacao: AtoCriacao
-    area_estimada_ha: float
+    area_estimada_ha: float | None = None
     localizacao: Localizacao
     bioma_declarado: str
     orgao_gestor: str
-    nucleo_gestao_integrada: str
-    gerencia_regional: str
-    reserva_biosfera: str
+    nucleo_gestao_integrada: str | None = None
+    gerencia_regional: str | None = None
+    reserva_biosfera: str | None = None
 
 
 class PlanoManejo(MongoBaseModel):
     collection_name: ClassVar[str] = "planos_manejo"
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    id: PyObjectId | None = Field(default=None, alias="_id")
     uc_id: PyObjectId
     possui_plano: bool
-    numero_processo_aprovacao: Optional[str] = None
-    data_portaria_aprovacao: Optional[datetime] = None
-    portaria_aprovacao: Optional[str] = None
-    numero_processo_revisao: Optional[str] = None
-    data_portaria_ultima_revisao: Optional[datetime] = None
+    numero_processo_aprovacao: str | None = None
+    data_portaria_aprovacao: datetime | None = None
+    portaria_aprovacao: str | None = None
+    numero_processo_revisao: str | None = None
+    data_portaria_ultima_revisao: datetime | None = None
 
 
 class Queimada(MongoBaseModel):
     collection_name: ClassVar[str] = "queimadas"
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    id: PyObjectId | None = Field(default=None, alias="_id")
     uc_id: PyObjectId
     aceiro_ha: float
     queima_prescrita_ha: float
@@ -90,20 +90,20 @@ class Queimada(MongoBaseModel):
 class Monitoramento(MongoBaseModel):
     collection_name: ClassVar[str] = "monitoramentos"
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    id: PyObjectId | None = Field(default=None, alias="_id")
     uc_id: PyObjectId
     coordenacao_regional_icmbio: str
-    programa_monitora: str
-    projetos_especiais: list[str]
-    subprograma_terrestre: str
-    componente_florestal_alvo_global: str
-    componente_campestre_savanico: str
+    programa_monitora: str | None = None
+    projetos_especiais: list[str] | None = Field(default_factory=list)
+    subprograma_terrestre: str | None = None
+    componente_florestal_alvo_global: str | None = None
+    componente_campestre_savanico: str | None = None
 
 
 class CompensacaoAmbiental(MongoBaseModel):
     collection_name: ClassVar[str] = "compensacoes_ambientais"
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
+    id: PyObjectId | None = Field(default=None, alias="_id")
     uc_id: PyObjectId
     acao: str
     modalidade: str
@@ -117,14 +117,14 @@ class CompensacaoAmbiental(MongoBaseModel):
 class Fauna(MongoBaseModel):
     collection_name: ClassVar[str] = "faunas"
 
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
-    ucs_ids: list[PyObjectId]
+    id: PyObjectId | None = Field(default=None, alias="_id")
+    ucs_ids: list[PyObjectId] | None = Field(default_factory=list)
     taxon: str
     grupo_avaliado: str
     categoria_validacao: str
     data_validacao: datetime
     presente_lista_oficial: bool
-    biomas_ocorrencia: list[str]
+    biomas_ocorrencia: list[str] | None = Field(default_factory=list)
 
 
 
