@@ -3,9 +3,9 @@ from typing import Any, Optional
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
-from pyobjectID import PyObjectId
 
 from app.models.models import Queimada
+from app.schemas.schemas import QueimadaCreate
 from app.utils.visualizacoesUtils import preencher_nulos
 
 COLLECTION = Queimada.collection_name
@@ -13,7 +13,7 @@ COLLECTION = Queimada.collection_name
 logger = logging.getLogger(__name__)
 
 
-async def criar(db: AsyncIOMotorDatabase, queimada: Queimada):
+async def criar(db: AsyncIOMotorDatabase, queimada: QueimadaCreate):
     queimada_dict = queimada.to_mongo()
     queimada_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(queimada_dict)
@@ -29,7 +29,7 @@ async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
     return preencher_nulos(docs)
 
 
-async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
+async def buscar_por_id(db: AsyncIOMotorDatabase, id: str):
     logger.info("Buscando queimada com id=%s", id)
     doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
     return preencher_nulos(doc)
@@ -61,7 +61,7 @@ async def filtrar(
     return preencher_nulos(docs)
 
 
-async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObjectId):
+async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: str, uc_id: str):
     logger.info("Atualizando unidade de conservacao da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -71,7 +71,7 @@ async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObj
     return preencher_nulos(doc)
 
 
-async def atualizar_aceiro(db: AsyncIOMotorDatabase, id: PyObjectId, aceiro_ha: float):
+async def atualizar_aceiro(db: AsyncIOMotorDatabase, id: str, aceiro_ha: float):
     logger.info("Atualizando aceiro da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -81,7 +81,7 @@ async def atualizar_aceiro(db: AsyncIOMotorDatabase, id: PyObjectId, aceiro_ha: 
     return preencher_nulos(doc)
 
 
-async def atualizar_queima_prescrita(db: AsyncIOMotorDatabase, id: PyObjectId, area_ha: float):
+async def atualizar_queima_prescrita(db: AsyncIOMotorDatabase, id: str, area_ha: float):
     logger.info("Atualizando queima prescrita da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -91,7 +91,7 @@ async def atualizar_queima_prescrita(db: AsyncIOMotorDatabase, id: PyObjectId, a
     return preencher_nulos(doc)
 
 
-async def atualizar_queima_controlada(db: AsyncIOMotorDatabase, id: PyObjectId, area_ha: float):
+async def atualizar_queima_controlada(db: AsyncIOMotorDatabase, id: str, area_ha: float):
     logger.info("Atualizando queima controlada da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -101,7 +101,7 @@ async def atualizar_queima_controlada(db: AsyncIOMotorDatabase, id: PyObjectId, 
     return preencher_nulos(doc)
 
 
-async def atualizar_total_manejo(db: AsyncIOMotorDatabase, id: PyObjectId, total_ha: float):
+async def atualizar_total_manejo(db: AsyncIOMotorDatabase, id: str, total_ha: float):
     logger.info("Atualizando total de manejo da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -111,7 +111,7 @@ async def atualizar_total_manejo(db: AsyncIOMotorDatabase, id: PyObjectId, total
     return preencher_nulos(doc)
 
 
-async def atualizar_total_incendio(db: AsyncIOMotorDatabase, id: PyObjectId, total_ha: float):
+async def atualizar_total_incendio(db: AsyncIOMotorDatabase, id: str, total_ha: float):
     logger.info("Atualizando total de incendio da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -121,7 +121,7 @@ async def atualizar_total_incendio(db: AsyncIOMotorDatabase, id: PyObjectId, tot
     return preencher_nulos(doc)
 
 
-async def atualizar_indigenas_isolados(db: AsyncIOMotorDatabase, id: PyObjectId, qtd: int):
+async def atualizar_indigenas_isolados(db: AsyncIOMotorDatabase, id: str, qtd: int):
     logger.info("Atualizando presenca de indigenas isolados da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},

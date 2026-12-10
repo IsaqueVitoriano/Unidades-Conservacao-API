@@ -3,9 +3,9 @@ from typing import Any, Optional
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
-from pyobjectID import PyObjectId
 
 from app.models.models import Monitoramento
+from app.schemas.schemas import MonitoramentoCreate
 from app.utils.visualizacoesUtils import preencher_nulos
 
 COLLECTION = Monitoramento.collection_name
@@ -13,7 +13,7 @@ COLLECTION = Monitoramento.collection_name
 logger = logging.getLogger(__name__)
 
 
-async def criar(db: AsyncIOMotorDatabase, monitoramento: Monitoramento):
+async def criar(db: AsyncIOMotorDatabase, monitoramento: MonitoramentoCreate):
     mon_dict = monitoramento.to_mongo()
     mon_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(mon_dict)
@@ -29,7 +29,7 @@ async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
     return preencher_nulos(docs)
 
 
-async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
+async def buscar_por_id(db: AsyncIOMotorDatabase, id: str):
     logger.info("Buscando monitoramento com id=%s", id)
     doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
     return preencher_nulos(doc)
@@ -59,7 +59,7 @@ async def filtrar(
     return preencher_nulos(docs)
 
 
-async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObjectId):
+async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: str, uc_id: str):
     logger.info("Atualizando unidade de conservacao do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -70,7 +70,7 @@ async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObj
 
 
 async def atualizar_coordenacao_regional(
-    db: AsyncIOMotorDatabase, id: PyObjectId, coordenacao: str
+    db: AsyncIOMotorDatabase, id: str, coordenacao: str
 ):
     logger.info("Atualizando coordenacao regional do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -81,7 +81,7 @@ async def atualizar_coordenacao_regional(
     return preencher_nulos(doc)
 
 
-async def atualizar_programa_monitora(db: AsyncIOMotorDatabase, id: PyObjectId, programa: str):
+async def atualizar_programa_monitora(db: AsyncIOMotorDatabase, id: str, programa: str):
     logger.info("Atualizando programa monitora do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -92,7 +92,7 @@ async def atualizar_programa_monitora(db: AsyncIOMotorDatabase, id: PyObjectId, 
 
 
 async def atualizar_projetos_especiais(
-    db: AsyncIOMotorDatabase, id: PyObjectId, projetos: list[str]
+    db: AsyncIOMotorDatabase, id: str, projetos: list[str]
 ):
     logger.info("Atualizando projetos especiais do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -104,7 +104,7 @@ async def atualizar_projetos_especiais(
 
 
 async def atualizar_subprograma_terrestre(
-    db: AsyncIOMotorDatabase, id: PyObjectId, subprograma: str
+    db: AsyncIOMotorDatabase, id: str, subprograma: str
 ):
     logger.info("Atualizando subprograma terrestre do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -116,7 +116,7 @@ async def atualizar_subprograma_terrestre(
 
 
 async def atualizar_componente_florestal(
-    db: AsyncIOMotorDatabase, id: PyObjectId, componente: str
+    db: AsyncIOMotorDatabase, id: str, componente: str
 ):
     logger.info("Atualizando componente florestal do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -128,7 +128,7 @@ async def atualizar_componente_florestal(
 
 
 async def atualizar_componente_campestre(
-    db: AsyncIOMotorDatabase, id: PyObjectId, componente: str
+    db: AsyncIOMotorDatabase, id: str, componente: str
 ):
     logger.info("Atualizando componente campestre do monitoramento de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
