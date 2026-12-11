@@ -323,7 +323,9 @@ def executar_etl(
                 db[nome_colecao].insert_many(documentos)
                 logger.info("[%s] %d registros salvos.", nome_colecao, len(documentos))
             else:
-                logger.warning("[%s] Nenhum registro encontrado para insercao.", nome_colecao)
+                logger.warning(
+                    "[%s] Nenhum registro encontrado para insercao.", nome_colecao
+                )
 
     logger.info("ETL concluido com sucesso.")
 
