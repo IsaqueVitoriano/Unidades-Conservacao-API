@@ -158,8 +158,8 @@ Para acessar o Atlas já usado pelo projeto, não crie outro cluster. Solicite �
    MONGO_DB_NAME=unidade_conservacao_db
    ```
 
-OBS. Substitua <USER> e <PASSWORD> pelas suas credenciais
-3. Para visualizar os dados no Compass, crie uma nova conexão e cole a mesma URI. Não salve nem compartilhe as credenciais em arquivos públicos.
+3. Substitua 'USER' e 'PASSWORD' pelas suas credenciais
+4. Para visualizar os dados no Compass, crie uma nova conexão e cole a mesma URI. Não salve nem compartilhe as credenciais em arquivos públicos.
 
 #### Opção B: MongoDB local
 
