@@ -19,7 +19,9 @@ async def criar(db: AsyncIOMotorDatabase, compensacao: CompensacaoAmbientalCreat
     comp_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(comp_dict)
 
-    logger.info("Registrando nova compensacao ambiental com id=%s", resultado.inserted_id)
+    logger.info(
+        "Registrando nova compensacao ambiental com id=%s", resultado.inserted_id
+    )
     doc = await db[COLLECTION].find_one({"_id": resultado.inserted_id})
     return preencher_nulos(doc)
 
@@ -62,7 +64,9 @@ async def filtrar(
 
 
 async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: str, uc_id: str):
-    logger.info("Atualizando unidade de conservacao, de compensacao ambiental, de id=%s", uc_id)
+    logger.info(
+        "Atualizando unidade de conservacao, de compensacao ambiental, de id=%s", uc_id
+    )
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"uc_id": ObjectId(uc_id)}},
@@ -121,7 +125,9 @@ async def atualizar_empreendedor(db: AsyncIOMotorDatabase, id: str, empreendedor
     return preencher_nulos(doc)
 
 
-async def atualizar_empreendimento(db: AsyncIOMotorDatabase, id: str, empreendimento: str):
+async def atualizar_empreendimento(
+    db: AsyncIOMotorDatabase, id: str, empreendimento: str
+):
     logger.info("Atualizando empreendimento da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},

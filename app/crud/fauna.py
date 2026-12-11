@@ -92,6 +92,7 @@ async def atualizar_ucs_ids(db: AsyncIOMotorDatabase, id: str, ucs_ids: list[str
     )
     return preencher_nulos(doc)
 
+
 async def atualizar_taxon(db: AsyncIOMotorDatabase, id: str, taxon: str):
     logger.info("Atualizando taxon da fauna de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
