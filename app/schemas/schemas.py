@@ -11,7 +11,6 @@ from app.models.models import (
     ValoresFinanceiros,
 )
 
-
 ObjectIdString = Annotated[str, BeforeValidator(str)]
 
 
@@ -123,7 +122,8 @@ class BaseCreateSchema(BaseModel):
             dados["uc_id"] = ObjectId(dados["uc_id"])
         if "ucs_ids" in dados and isinstance(dados["ucs_ids"], list):
             dados["ucs_ids"] = [
-                ObjectId(uid) if isinstance(uid, str) else uid for uid in dados["ucs_ids"]
+                ObjectId(uid) if isinstance(uid, str) else uid
+                for uid in dados["ucs_ids"]
             ]
         return dados
 
