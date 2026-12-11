@@ -4,9 +4,10 @@ from typing import Any, Optional
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
-from pyobjectID import PyObjectId
 
 from app.models.models import PlanoManejo
+from app.schemas.schemas import PlanoManejoCreate
+
 from app.utils.visualizacoesUtils import preencher_nulos
 
 COLLECTION = PlanoManejo.collection_name
@@ -14,7 +15,7 @@ COLLECTION = PlanoManejo.collection_name
 logger = logging.getLogger(__name__)
 
 
-async def criar(db: AsyncIOMotorDatabase, plano: PlanoManejo):
+async def criar(db: AsyncIOMotorDatabase, plano: PlanoManejoCreate):
     plano_dict = plano.to_mongo()
     plano_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(plano_dict)
@@ -30,7 +31,7 @@ async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
     return preencher_nulos(docs)
 
 
-async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
+async def buscar_por_id(db: AsyncIOMotorDatabase, id: str):
     logger.info("Buscando plano de manejo com id=%s", id)
     doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
     return preencher_nulos(doc)
@@ -39,7 +40,7 @@ async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
 async def filtrar(
     db: AsyncIOMotorDatabase,
     possui_plano: Optional[bool] = None,
-    uc_id: Optional[PyObjectId] = None,
+    uc_id: Optional[str] = None,
 ):
     filtro: dict[str, Any] = {}
     if possui_plano is not None:
@@ -84,7 +85,7 @@ async def buscar_por_periodo_revisao(
     return preencher_nulos(docs)
 
 
-async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObjectId):
+async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: str, uc_id: str):
     logger.info("Atualizando unidade de conservacao do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -94,7 +95,7 @@ async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObj
     return preencher_nulos(doc)
 
 
-async def atualizar_possui_plano(db: AsyncIOMotorDatabase, id: PyObjectId, possui_plano: bool):
+async def atualizar_possui_plano(db: AsyncIOMotorDatabase, id: str, possui_plano: bool):
     logger.info("Atualizando possui_plano do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -105,7 +106,7 @@ async def atualizar_possui_plano(db: AsyncIOMotorDatabase, id: PyObjectId, possu
 
 
 async def atualizar_processo_aprovacao(
-    db: AsyncIOMotorDatabase, id: PyObjectId, numero: Optional[str]
+    db: AsyncIOMotorDatabase, id: str, numero: Optional[str]
 ):
     logger.info("Atualizando processo de aprovacao do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -117,7 +118,7 @@ async def atualizar_processo_aprovacao(
 
 
 async def atualizar_data_aprovacao(
-    db: AsyncIOMotorDatabase, id: PyObjectId, data: Optional[datetime]
+    db: AsyncIOMotorDatabase, id: str, data: Optional[datetime]
 ):
     logger.info("Atualizando data de aprovacao do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -129,7 +130,7 @@ async def atualizar_data_aprovacao(
 
 
 async def atualizar_portaria_aprovacao(
-    db: AsyncIOMotorDatabase, id: PyObjectId, portaria: Optional[str]
+    db: AsyncIOMotorDatabase, id: str, portaria: Optional[str]
 ):
     logger.info("Atualizando portaria de aprovacao do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -141,7 +142,7 @@ async def atualizar_portaria_aprovacao(
 
 
 async def atualizar_processo_revisao(
-    db: AsyncIOMotorDatabase, id: PyObjectId, numero: Optional[str]
+    db: AsyncIOMotorDatabase, id: str, numero: Optional[str]
 ):
     logger.info("Atualizando processo de revisao do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -153,7 +154,7 @@ async def atualizar_processo_revisao(
 
 
 async def atualizar_data_revisao(
-    db: AsyncIOMotorDatabase, id: PyObjectId, data: Optional[datetime]
+    db: AsyncIOMotorDatabase, id: str, data: Optional[datetime]
 ):
     logger.info("Atualizando data de revisao do plano de manejo de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(

@@ -2,9 +2,9 @@ from typing import Any, Optional
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
-from pyobjectID import PyObjectId
 
 from app.models.models import CompensacaoAmbiental, ValoresFinanceiros
+from app.schemas.schemas import CompensacaoAmbientalCreate
 from app.utils.visualizacoesUtils import preencher_nulos
 
 import logging
@@ -14,7 +14,7 @@ COLLECTION = CompensacaoAmbiental.collection_name
 logger = logging.getLogger(__name__)
 
 
-async def criar(db: AsyncIOMotorDatabase, compensacao: CompensacaoAmbiental):
+async def criar(db: AsyncIOMotorDatabase, compensacao: CompensacaoAmbientalCreate):
     comp_dict = compensacao.to_mongo()
     comp_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(comp_dict)
@@ -30,7 +30,7 @@ async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
     return preencher_nulos(docs)
 
 
-async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
+async def buscar_por_id(db: AsyncIOMotorDatabase, id: str):
     logger.info("Buscando compensacao ambiental com id = %s", id)
     doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
     return preencher_nulos(doc)
@@ -61,7 +61,7 @@ async def filtrar(
     return preencher_nulos(docs)
 
 
-async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObjectId):
+async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: str, uc_id: str):
     logger.info("Atualizando unidade de conservacao, de compensacao ambiental, de id=%s", uc_id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -71,7 +71,7 @@ async def atualizar_uc_id(db: AsyncIOMotorDatabase, id: PyObjectId, uc_id: PyObj
     return preencher_nulos(doc)
 
 
-async def atualizar_acao(db: AsyncIOMotorDatabase, id: PyObjectId, acao: str):
+async def atualizar_acao(db: AsyncIOMotorDatabase, id: str, acao: str):
     logger.info("Atualizando acao da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -81,7 +81,7 @@ async def atualizar_acao(db: AsyncIOMotorDatabase, id: PyObjectId, acao: str):
     return preencher_nulos(doc)
 
 
-async def atualizar_modalidade(db: AsyncIOMotorDatabase, id: PyObjectId, modalidade: str):
+async def atualizar_modalidade(db: AsyncIOMotorDatabase, id: str, modalidade: str):
     logger.info("Atualizando modalidade da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -91,7 +91,7 @@ async def atualizar_modalidade(db: AsyncIOMotorDatabase, id: PyObjectId, modalid
     return preencher_nulos(doc)
 
 
-async def atualizar_tipologia(db: AsyncIOMotorDatabase, id: PyObjectId, tipologia: str):
+async def atualizar_tipologia(db: AsyncIOMotorDatabase, id: str, tipologia: str):
     logger.info("Atualizando tipologia da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -101,7 +101,7 @@ async def atualizar_tipologia(db: AsyncIOMotorDatabase, id: PyObjectId, tipologi
     return preencher_nulos(doc)
 
 
-async def atualizar_orgao_licenciador(db: AsyncIOMotorDatabase, id: PyObjectId, orgao: str):
+async def atualizar_orgao_licenciador(db: AsyncIOMotorDatabase, id: str, orgao: str):
     logger.info("Atualizando orgao de licenca da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -111,7 +111,7 @@ async def atualizar_orgao_licenciador(db: AsyncIOMotorDatabase, id: PyObjectId, 
     return preencher_nulos(doc)
 
 
-async def atualizar_empreendedor(db: AsyncIOMotorDatabase, id: PyObjectId, empreendedor: str):
+async def atualizar_empreendedor(db: AsyncIOMotorDatabase, id: str, empreendedor: str):
     logger.info("Atualizando empreendedor da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -121,7 +121,7 @@ async def atualizar_empreendedor(db: AsyncIOMotorDatabase, id: PyObjectId, empre
     return preencher_nulos(doc)
 
 
-async def atualizar_empreendimento(db: AsyncIOMotorDatabase, id: PyObjectId, empreendimento: str):
+async def atualizar_empreendimento(db: AsyncIOMotorDatabase, id: str, empreendimento: str):
     logger.info("Atualizando empreendimento da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -132,7 +132,7 @@ async def atualizar_empreendimento(db: AsyncIOMotorDatabase, id: PyObjectId, emp
 
 
 async def atualizar_valores_financeiros(
-    db: AsyncIOMotorDatabase, id: PyObjectId, valores: ValoresFinanceiros
+    db: AsyncIOMotorDatabase, id: str, valores: ValoresFinanceiros
 ):
     logger.info("Atualizando valores financeiros da compensacao ambiental de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(

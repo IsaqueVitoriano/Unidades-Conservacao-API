@@ -2,27 +2,25 @@ from datetime import datetime
 from typing import Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
-from app.schemas.schemas import FaunaCreate
+from app.schemas.schemas import FaunaCreate, FaunaResponse
 from app.crud import fauna as crud
 from app.database import get_database
-from app.models.models import Fauna
-
 router = APIRouter(prefix="/faunas", tags=["Fauna"])
 
 
-@router.post("/", response_model=Fauna, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=FaunaResponse, status_code=status.HTTP_201_CREATED)
 async def criar_fauna(fauna: FaunaCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
     return await crud.criar(db, fauna)
 
 
-@router.get("/", response_model=list[Fauna])
+@router.get("/", response_model=list[FaunaResponse])
 async def listar_faunas(
     skip: int = 0, limit: int = 10, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.listar(db, skip, limit)
 
 
-@router.get("/filtro", response_model=list[Fauna])
+@router.get("/filtro", response_model=list[FaunaResponse])
 async def filtrar_faunas(
     grupo: Optional[str] = None,
     categoria: Optional[str] = None,
@@ -33,14 +31,14 @@ async def filtrar_faunas(
     return await crud.filtrar(db, grupo, categoria, bioma, lista_oficial)
 
 
-@router.get("/periodo-validacao", response_model=list[Fauna])
+@router.get("/periodo-validacao", response_model=list[FaunaResponse])
 async def buscar_por_validacao(
     inicio: datetime, fim: datetime, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
     return await crud.buscar_por_periodo_validacao(db, inicio, fim)
 
 
-@router.get("/{id}", response_model=Fauna)
+@router.get("/{id}", response_model=FaunaResponse)
 async def buscar_fauna(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
     fauna = await crud.buscar_por_id(db, id)
     if not fauna:
@@ -50,7 +48,7 @@ async def buscar_fauna(id: str, db: AsyncIOMotorDatabase = Depends(get_database)
     return fauna
 
 
-@router.patch("/{id}/ucs-ids", response_model=Fauna)
+@router.patch("/{id}/ucs-ids", response_model=FaunaResponse)
 async def atualizar_unidadeConservacao_ids(
     id: str,
     ucs_ids: list[str] = Body(..., embed=True),
@@ -64,7 +62,7 @@ async def atualizar_unidadeConservacao_ids(
     return fauna
 
 
-@router.patch("/{id}/taxon", response_model=Fauna)
+@router.patch("/{id}/taxon", response_model=FaunaResponse)
 async def atualizar_taxon(
     id: str,
     taxon: str = Body(..., embed=True),
@@ -78,7 +76,7 @@ async def atualizar_taxon(
     return fauna
 
 
-@router.patch("/{id}/grupo", response_model=Fauna)
+@router.patch("/{id}/grupo", response_model=FaunaResponse)
 async def atualizar_grupo(
     id: str,
     grupo_avaliado: str = Body(..., embed=True),
@@ -92,7 +90,7 @@ async def atualizar_grupo(
     return fauna
 
 
-@router.patch("/{id}/categoria", response_model=Fauna)
+@router.patch("/{id}/categoria", response_model=FaunaResponse)
 async def atualizar_categoria(
     id: str,
     categoria_validacao: str = Body(..., embed=True),
@@ -106,7 +104,7 @@ async def atualizar_categoria(
     return fauna
 
 
-@router.patch("/{id}/data-validacao", response_model=Fauna)
+@router.patch("/{id}/data-validacao", response_model=FaunaResponse)
 async def atualizar_data_validacao(
     id: str,
     data_validacao: datetime = Body(..., embed=True),
@@ -120,7 +118,7 @@ async def atualizar_data_validacao(
     return fauna
 
 
-@router.patch("/{id}/lista-oficial", response_model=Fauna)
+@router.patch("/{id}/lista-oficial", response_model=FaunaResponse)
 async def atualizar_lista_oficial(
     id: str,
     presente_lista_oficial: bool = Body(..., embed=True),
@@ -134,7 +132,7 @@ async def atualizar_lista_oficial(
     return fauna
 
 
-@router.patch("/{id}/biomas", response_model=Fauna)
+@router.patch("/{id}/biomas", response_model=FaunaResponse)
 async def atualizar_biomas(
     id: str,
     biomas_ocorrencia: list[str] = Body(..., embed=True),

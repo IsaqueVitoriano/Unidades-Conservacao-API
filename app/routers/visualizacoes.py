@@ -5,13 +5,13 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 
 from app.crud import estatistica as crud
 from app.database import get_database
-from app.models.models import UnidadeConservacao
+from app.schemas.schemas import UnidadeConservacaoResponse
 from app.services import visualizacoesService
 
 router = APIRouter(prefix="/visualizacoes", tags=["Visualizações"])
 
 
-@router.get("/maiores-ucs", response_model=list[UnidadeConservacao])
+@router.get("/maiores-ucs", response_model=list[UnidadeConservacaoResponse])
 async def listar_ranking_maiores_ucs(
     bioma: Optional[str] = None,
     uf: Optional[str] = None,

@@ -3,7 +3,6 @@ from typing import Any, Optional
 from bson import ObjectId
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from pymongo import ReturnDocument
-from pyobjectID import PyObjectId
 
 from app.models.models import (
     AtoCriacao,
@@ -11,6 +10,7 @@ from app.models.models import (
     Localizacao,
     UnidadeConservacao,
 )
+from app.schemas.schemas import UnidadeConservacaoCreate
 from app.utils.visualizacoesUtils import preencher_nulos
 
 COLLECTION = UnidadeConservacao.collection_name
@@ -18,7 +18,7 @@ COLLECTION = UnidadeConservacao.collection_name
 logger = logging.getLogger(__name__)
 
 
-async def criar(db: AsyncIOMotorDatabase, uc: UnidadeConservacao):
+async def criar(db: AsyncIOMotorDatabase, uc: UnidadeConservacaoCreate):
     uc_dict = uc.to_mongo()
     uc_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(uc_dict)
@@ -34,7 +34,7 @@ async def listar(db: AsyncIOMotorDatabase, skip: int = 0, limit: int = 50):
     return preencher_nulos(docs)
 
 
-async def buscar_por_id(db: AsyncIOMotorDatabase, id: PyObjectId):
+async def buscar_por_id(db: AsyncIOMotorDatabase, id: str):
     logger.info("Buscando unidade de conservacao com id=%s", id)
     doc = await db[COLLECTION].find_one({"_id": ObjectId(id)})
     return preencher_nulos(doc)
@@ -78,7 +78,7 @@ async def filtrar(
     return preencher_nulos(docs)
 
 
-async def atualizar_codigo_cnuc(db: AsyncIOMotorDatabase, id: PyObjectId, codigo_cnuc: str):
+async def atualizar_codigo_cnuc(db: AsyncIOMotorDatabase, id: str, codigo_cnuc: str):
     logger.info("Atualizando codigo CNUC da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -88,7 +88,7 @@ async def atualizar_codigo_cnuc(db: AsyncIOMotorDatabase, id: PyObjectId, codigo
     return preencher_nulos(doc)
 
 
-async def atualizar_nome(db: AsyncIOMotorDatabase, id: PyObjectId, nome: str):
+async def atualizar_nome(db: AsyncIOMotorDatabase, id: str, nome: str):
     logger.info("Atualizando nome da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -98,7 +98,7 @@ async def atualizar_nome(db: AsyncIOMotorDatabase, id: PyObjectId, nome: str):
     return preencher_nulos(doc)
 
 
-async def atualizar_esfera(db: AsyncIOMotorDatabase, id: PyObjectId, esfera: str):
+async def atualizar_esfera(db: AsyncIOMotorDatabase, id: str, esfera: str):
     logger.info("Atualizando esfera administrativa da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -109,7 +109,7 @@ async def atualizar_esfera(db: AsyncIOMotorDatabase, id: PyObjectId, esfera: str
 
 
 async def atualizar_categoria_manejo(
-    db: AsyncIOMotorDatabase, id: PyObjectId, categoria: CategoriaManejo
+    db: AsyncIOMotorDatabase, id: str, categoria: CategoriaManejo
 ):
     logger.info("Atualizando categoria de manejo da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
@@ -120,7 +120,7 @@ async def atualizar_categoria_manejo(
     return preencher_nulos(doc)
 
 
-async def atualizar_ato_criacao(db: AsyncIOMotorDatabase, id: PyObjectId, ato: AtoCriacao):
+async def atualizar_ato_criacao(db: AsyncIOMotorDatabase, id: str, ato: AtoCriacao):
     logger.info("Atualizando ato de criacao da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -130,7 +130,7 @@ async def atualizar_ato_criacao(db: AsyncIOMotorDatabase, id: PyObjectId, ato: A
     return preencher_nulos(doc)
 
 
-async def atualizar_area(db: AsyncIOMotorDatabase, id: PyObjectId, area_ha: float):
+async def atualizar_area(db: AsyncIOMotorDatabase, id: str, area_ha: float):
     logger.info("Atualizando area estimada da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -140,7 +140,7 @@ async def atualizar_area(db: AsyncIOMotorDatabase, id: PyObjectId, area_ha: floa
     return preencher_nulos(doc)
 
 
-async def atualizar_localizacao(db: AsyncIOMotorDatabase, id: PyObjectId, localizacao: Localizacao):
+async def atualizar_localizacao(db: AsyncIOMotorDatabase, id: str, localizacao: Localizacao):
     logger.info("Atualizando localizacao da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -150,7 +150,7 @@ async def atualizar_localizacao(db: AsyncIOMotorDatabase, id: PyObjectId, locali
     return preencher_nulos(doc)
 
 
-async def atualizar_bioma(db: AsyncIOMotorDatabase, id: PyObjectId, bioma: str):
+async def atualizar_bioma(db: AsyncIOMotorDatabase, id: str, bioma: str):
     logger.info("Atualizando bioma declarado da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -160,7 +160,7 @@ async def atualizar_bioma(db: AsyncIOMotorDatabase, id: PyObjectId, bioma: str):
     return preencher_nulos(doc)
 
 
-async def atualizar_orgao_gestor(db: AsyncIOMotorDatabase, id: PyObjectId, orgao: str):
+async def atualizar_orgao_gestor(db: AsyncIOMotorDatabase, id: str, orgao: str):
     logger.info("Atualizando orgao gestor da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -170,7 +170,7 @@ async def atualizar_orgao_gestor(db: AsyncIOMotorDatabase, id: PyObjectId, orgao
     return preencher_nulos(doc)
 
 
-async def atualizar_nucleo_gestao(db: AsyncIOMotorDatabase, id: PyObjectId, nucleo: str):
+async def atualizar_nucleo_gestao(db: AsyncIOMotorDatabase, id: str, nucleo: str):
     logger.info("Atualizando nucleo de gestao integrada da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -180,7 +180,7 @@ async def atualizar_nucleo_gestao(db: AsyncIOMotorDatabase, id: PyObjectId, nucl
     return preencher_nulos(doc)
 
 
-async def atualizar_gerencia_regional(db: AsyncIOMotorDatabase, id: PyObjectId, gerencia: str):
+async def atualizar_gerencia_regional(db: AsyncIOMotorDatabase, id: str, gerencia: str):
     logger.info("Atualizando gerencia regional da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -190,7 +190,7 @@ async def atualizar_gerencia_regional(db: AsyncIOMotorDatabase, id: PyObjectId, 
     return preencher_nulos(doc)
 
 
-async def atualizar_reserva_biosfera(db: AsyncIOMotorDatabase, id: PyObjectId, reserva: str):
+async def atualizar_reserva_biosfera(db: AsyncIOMotorDatabase, id: str, reserva: str):
     logger.info("Atualizando reserva da biosfera da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
