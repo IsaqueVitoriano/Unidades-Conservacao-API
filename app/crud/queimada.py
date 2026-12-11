@@ -91,7 +91,9 @@ async def atualizar_queima_prescrita(db: AsyncIOMotorDatabase, id: str, area_ha:
     return preencher_nulos(doc)
 
 
-async def atualizar_queima_controlada(db: AsyncIOMotorDatabase, id: str, area_ha: float):
+async def atualizar_queima_controlada(
+    db: AsyncIOMotorDatabase, id: str, area_ha: float
+):
     logger.info("Atualizando queima controlada da queimada de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},

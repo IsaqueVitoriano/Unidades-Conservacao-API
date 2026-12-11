@@ -23,7 +23,9 @@ async def criar(db: AsyncIOMotorDatabase, uc: UnidadeConservacaoCreate):
     uc_dict.pop("_id", None)
     resultado = await db[COLLECTION].insert_one(uc_dict)
 
-    logger.info("Registrando nova unidade de conservacao com id=%s", resultado.inserted_id)
+    logger.info(
+        "Registrando nova unidade de conservacao com id=%s", resultado.inserted_id
+    )
     doc = await db[COLLECTION].find_one({"_id": resultado.inserted_id})
     return preencher_nulos(doc)
 
@@ -99,7 +101,9 @@ async def atualizar_nome(db: AsyncIOMotorDatabase, id: str, nome: str):
 
 
 async def atualizar_esfera(db: AsyncIOMotorDatabase, id: str, esfera: str):
-    logger.info("Atualizando esfera administrativa da unidade de conservacao de id=%s", id)
+    logger.info(
+        "Atualizando esfera administrativa da unidade de conservacao de id=%s", id
+    )
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"esfera_administrativa": esfera}},
@@ -111,7 +115,9 @@ async def atualizar_esfera(db: AsyncIOMotorDatabase, id: str, esfera: str):
 async def atualizar_categoria_manejo(
     db: AsyncIOMotorDatabase, id: str, categoria: CategoriaManejo
 ):
-    logger.info("Atualizando categoria de manejo da unidade de conservacao de id=%s", id)
+    logger.info(
+        "Atualizando categoria de manejo da unidade de conservacao de id=%s", id
+    )
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"categoria_manejo": categoria.model_dump()}},
@@ -140,7 +146,9 @@ async def atualizar_area(db: AsyncIOMotorDatabase, id: str, area_ha: float):
     return preencher_nulos(doc)
 
 
-async def atualizar_localizacao(db: AsyncIOMotorDatabase, id: str, localizacao: Localizacao):
+async def atualizar_localizacao(
+    db: AsyncIOMotorDatabase, id: str, localizacao: Localizacao
+):
     logger.info("Atualizando localizacao da unidade de conservacao de id=%s", id)
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
@@ -171,7 +179,9 @@ async def atualizar_orgao_gestor(db: AsyncIOMotorDatabase, id: str, orgao: str):
 
 
 async def atualizar_nucleo_gestao(db: AsyncIOMotorDatabase, id: str, nucleo: str):
-    logger.info("Atualizando nucleo de gestao integrada da unidade de conservacao de id=%s", id)
+    logger.info(
+        "Atualizando nucleo de gestao integrada da unidade de conservacao de id=%s", id
+    )
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"nucleo_gestao_integrada": nucleo}},
@@ -191,7 +201,9 @@ async def atualizar_gerencia_regional(db: AsyncIOMotorDatabase, id: str, gerenci
 
 
 async def atualizar_reserva_biosfera(db: AsyncIOMotorDatabase, id: str, reserva: str):
-    logger.info("Atualizando reserva da biosfera da unidade de conservacao de id=%s", id)
+    logger.info(
+        "Atualizando reserva da biosfera da unidade de conservacao de id=%s", id
+    )
     doc = await db[COLLECTION].find_one_and_update(
         {"_id": ObjectId(id)},
         {"$set": {"reserva_biosfera": reserva}},

@@ -5,11 +5,14 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.schemas.schemas import FaunaCreate, FaunaResponse
 from app.crud import fauna as crud
 from app.database import get_database
+
 router = APIRouter(prefix="/faunas", tags=["Fauna"])
 
 
 @router.post("/", response_model=FaunaResponse, status_code=status.HTTP_201_CREATED)
-async def criar_fauna(fauna: FaunaCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def criar_fauna(
+    fauna: FaunaCreate, db: AsyncIOMotorDatabase = Depends(get_database)
+):
     return await crud.criar(db, fauna)
 
 
@@ -43,7 +46,8 @@ async def buscar_fauna(id: str, db: AsyncIOMotorDatabase = Depends(get_database)
     fauna = await crud.buscar_por_id(db, id)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -57,7 +61,8 @@ async def atualizar_unidadeConservacao_ids(
     fauna = await crud.atualizar_ucs_ids(db, id, ucs_ids)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -71,7 +76,8 @@ async def atualizar_taxon(
     fauna = await crud.atualizar_taxon(db, id, taxon)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -85,7 +91,8 @@ async def atualizar_grupo(
     fauna = await crud.atualizar_grupo(db, id, grupo_avaliado)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -99,7 +106,8 @@ async def atualizar_categoria(
     fauna = await crud.atualizar_categoria(db, id, categoria_validacao)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -113,7 +121,8 @@ async def atualizar_data_validacao(
     fauna = await crud.atualizar_data_validacao(db, id, data_validacao)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -127,7 +136,8 @@ async def atualizar_lista_oficial(
     fauna = await crud.atualizar_lista_oficial(db, id, presente_lista_oficial)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
 
@@ -141,6 +151,7 @@ async def atualizar_biomas(
     fauna = await crud.atualizar_biomas(db, id, biomas_ocorrencia)
     if not fauna:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de fauna não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de fauna não encontrado",
         )
     return fauna
