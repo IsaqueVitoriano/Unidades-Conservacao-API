@@ -12,9 +12,14 @@ from app.models.models import ValoresFinanceiros
 router = APIRouter(prefix="/compensacoes-ambientais", tags=["Compensações Ambientais"])
 
 
-@router.post("/", response_model=CompensacaoAmbientalResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=CompensacaoAmbientalResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def criar_compensacao(
-    compensacao: CompensacaoAmbientalCreate, db: AsyncIOMotorDatabase = Depends(get_database)
+    compensacao: CompensacaoAmbientalCreate,
+    db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     return await crud.criar(db, compensacao)
 
@@ -41,7 +46,8 @@ async def buscar_compensacao(id: str, db: AsyncIOMotorDatabase = Depends(get_dat
     compensacao = await crud.buscar_por_id(db, id)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -55,7 +61,8 @@ async def atualizar_unidadeConservacao_id(
     compensacao = await crud.atualizar_uc_id(db, id, uc_id)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -69,7 +76,8 @@ async def atualizar_acao(
     compensacao = await crud.atualizar_acao(db, id, acao)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -83,7 +91,8 @@ async def atualizar_modalidade(
     compensacao = await crud.atualizar_modalidade(db, id, modalidade)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -97,7 +106,8 @@ async def atualizar_tipologia(
     compensacao = await crud.atualizar_tipologia(db, id, tipologia)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -111,7 +121,8 @@ async def atualizar_orgao_licenciador(
     compensacao = await crud.atualizar_orgao_licenciador(db, id, orgao_licenciador)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -125,7 +136,8 @@ async def atualizar_empreendedor(
     compensacao = await crud.atualizar_empreendedor(db, id, empreendedor)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -139,7 +151,8 @@ async def atualizar_empreendimento(
     compensacao = await crud.atualizar_empreendimento(db, id, empreendimento)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao
 
@@ -153,6 +166,7 @@ async def atualizar_valores_financeiros(
     compensacao = await crud.atualizar_valores_financeiros(db, id, valores_financeiros)
     if not compensacao:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Compensação ambiental não encontrada"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Compensação ambiental não encontrada",
         )
     return compensacao

@@ -5,11 +5,14 @@ from app.schemas.schemas import QueimadaCreate, QueimadaResponse
 
 from app.crud import queimada as crud
 from app.database import get_database
+
 router = APIRouter(prefix="/queimadas", tags=["Queimadas"])
 
 
 @router.post("/", response_model=QueimadaResponse, status_code=status.HTTP_201_CREATED)
-async def criar_queimada(queimada: QueimadaCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def criar_queimada(
+    queimada: QueimadaCreate, db: AsyncIOMotorDatabase = Depends(get_database)
+):
     return await crud.criar(db, queimada)
 
 
@@ -35,7 +38,8 @@ async def buscar_queimada(id: str, db: AsyncIOMotorDatabase = Depends(get_databa
     queimada = await crud.buscar_por_id(db, id)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -43,13 +47,14 @@ async def buscar_queimada(id: str, db: AsyncIOMotorDatabase = Depends(get_databa
 @router.patch("/{id}/uc-id", response_model=QueimadaResponse)
 async def atualizar_unidadeConservacao_id(
     id: str,
-    uc_id: str= Body(..., embed=True),
+    uc_id: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
     queimada = await crud.atualizar_uc_id(db, id, uc_id)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -63,7 +68,8 @@ async def atualizar_aceiro(
     queimada = await crud.atualizar_aceiro(db, id, aceiro_ha)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -77,7 +83,8 @@ async def atualizar_queima_prescrita(
     queimada = await crud.atualizar_queima_prescrita(db, id, queima_prescrita_ha)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -91,7 +98,8 @@ async def atualizar_queima_controlada(
     queimada = await crud.atualizar_queima_controlada(db, id, queima_controlada_ha)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -105,7 +113,8 @@ async def atualizar_total_manejo(
     queimada = await crud.atualizar_total_manejo(db, id, total_manejo_ha)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -119,7 +128,8 @@ async def atualizar_total_incendio(
     queimada = await crud.atualizar_total_incendio(db, id, total_incendio_ha)
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada
 
@@ -130,9 +140,12 @@ async def atualizar_indigenas_isolados(
     presenca_indigenas_isolados: int = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
-    queimada = await crud.atualizar_indigenas_isolados(db, id, presenca_indigenas_isolados)
+    queimada = await crud.atualizar_indigenas_isolados(
+        db, id, presenca_indigenas_isolados
+    )
     if not queimada:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Registro de queimada não encontrado"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Registro de queimada não encontrado",
         )
     return queimada

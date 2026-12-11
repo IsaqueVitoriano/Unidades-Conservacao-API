@@ -14,8 +14,12 @@ from app.models.models import (
 router = APIRouter(prefix="/unidades-conservacao", tags=["Unidades de Conservação"])
 
 
-@router.post("/", response_model=UnidadeConservacaoResponse, status_code=status.HTTP_201_CREATED)
-async def criar_unidade_conservacao(uc: UnidadeConservacaoCreate, db: AsyncIOMotorDatabase = Depends(get_database)):
+@router.post(
+    "/", response_model=UnidadeConservacaoResponse, status_code=status.HTTP_201_CREATED
+)
+async def criar_unidade_conservacao(
+    uc: UnidadeConservacaoCreate, db: AsyncIOMotorDatabase = Depends(get_database)
+):
     return await crud.criar(db, uc)
 
 
@@ -40,14 +44,21 @@ async def filtrar_unidades_conservacao(
 
 
 @router.get("/{id}", response_model=UnidadeConservacaoResponse)
-async def buscar_unidade_conservacao(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_unidade_conservacao(
+    id: str, db: AsyncIOMotorDatabase = Depends(get_database)
+):
     unidadeConservacao = await crud.buscar_por_id(db, id)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
-@router.patch("/{id}/codigo-unidade-conservacao", response_model=UnidadeConservacaoResponse)
+@router.patch(
+    "/{id}/codigo-unidade-conservacao", response_model=UnidadeConservacaoResponse
+)
 async def atualizar_codigo_unidade_conservacao(
     id: str,
     codigo_cnuc: str = Body(..., embed=True),
@@ -55,7 +66,10 @@ async def atualizar_codigo_unidade_conservacao(
 ):
     unidadeConservacao = await crud.atualizar_codigo_cnuc(db, id, codigo_cnuc)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -67,7 +81,10 @@ async def atualizar_nome(
 ):
     unidadeConservacao = await crud.atualizar_nome(db, id, nome)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -79,7 +96,10 @@ async def atualizar_esfera(
 ):
     unidadeConservacao = await crud.atualizar_esfera(db, id, esfera_administrativa)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -91,7 +111,10 @@ async def atualizar_categoria_manejo(
 ):
     unidadeConservacao = await crud.atualizar_categoria_manejo(db, id, categoria_manejo)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -103,7 +126,10 @@ async def atualizar_ato_criacao(
 ):
     unidadeConservacao = await crud.atualizar_ato_criacao(db, id, ato_criacao)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -115,7 +141,10 @@ async def atualizar_area(
 ):
     unidadeConservacao = await crud.atualizar_area(db, id, area_estimada_ha)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -127,7 +156,10 @@ async def atualizar_localizacao(
 ):
     unidadeConservacao = await crud.atualizar_localizacao(db, id, localizacao)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -139,7 +171,10 @@ async def atualizar_bioma(
 ):
     unidadeConservacao = await crud.atualizar_bioma(db, id, bioma_declarado)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -151,7 +186,10 @@ async def atualizar_orgao_gestor(
 ):
     unidadeConservacao = await crud.atualizar_orgao_gestor(db, id, orgao_gestor)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -161,9 +199,14 @@ async def atualizar_nucleo_gestao(
     nucleo_gestao_integrada: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
-    unidadeConservacao = await crud.atualizar_nucleo_gestao(db, id, nucleo_gestao_integrada)
+    unidadeConservacao = await crud.atualizar_nucleo_gestao(
+        db, id, nucleo_gestao_integrada
+    )
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -173,9 +216,14 @@ async def atualizar_gerencia_regional(
     gerencia_regional: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
-    unidadeConservacao = await crud.atualizar_gerencia_regional(db, id, gerencia_regional)
+    unidadeConservacao = await crud.atualizar_gerencia_regional(
+        db, id, gerencia_regional
+    )
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao
 
 
@@ -187,5 +235,8 @@ async def atualizar_reserva_biosfera(
 ):
     unidadeConservacao = await crud.atualizar_reserva_biosfera(db, id, reserva_biosfera)
     if not unidadeConservacao:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="UNIDADE DE CONSERVACAO não encontrada")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="UNIDADE DE CONSERVACAO não encontrada",
+        )
     return unidadeConservacao

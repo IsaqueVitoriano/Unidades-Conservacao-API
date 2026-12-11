@@ -4,10 +4,13 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from app.schemas.schemas import MonitoramentoCreate, MonitoramentoResponse
 from app.crud import monitoramento as crud
 from app.database import get_database
+
 router = APIRouter(prefix="/monitoramentos", tags=["Monitoramentos"])
 
 
-@router.post("/", response_model=MonitoramentoResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/", response_model=MonitoramentoResponse, status_code=status.HTTP_201_CREATED
+)
 async def criar_monitoramento(
     monitoramento: MonitoramentoCreate, db: AsyncIOMotorDatabase = Depends(get_database)
 ):
@@ -32,7 +35,9 @@ async def filtrar_monitoramentos(
 
 
 @router.get("/{id}", response_model=MonitoramentoResponse)
-async def buscar_monitoramento(id: str, db: AsyncIOMotorDatabase = Depends(get_database)):
+async def buscar_monitoramento(
+    id: str, db: AsyncIOMotorDatabase = Depends(get_database)
+):
     monitoramento = await crud.buscar_por_id(db, id)
     if not monitoramento:
         raise HTTPException(
@@ -105,7 +110,9 @@ async def atualizar_subprograma(
     subprograma_terrestre: str = Body(..., embed=True),
     db: AsyncIOMotorDatabase = Depends(get_database),
 ):
-    monitoramento = await crud.atualizar_subprograma_terrestre(db, id, subprograma_terrestre)
+    monitoramento = await crud.atualizar_subprograma_terrestre(
+        db, id, subprograma_terrestre
+    )
     if not monitoramento:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Monitoramento não encontrado"
