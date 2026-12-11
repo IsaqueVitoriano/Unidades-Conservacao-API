@@ -282,7 +282,12 @@ async def alerta_critico_incendios(
         {
             "$match": {
                 "total_incendio_ha": {"$gt": limite_incendio_ha},
-                "$expr": {"$gt": ["$total_incendio_ha", "$total_manejo_ha"]},
+                "$expr": {
+                    "$gt": [
+                        {"$ifNull": ["$total_incendio_ha", 0.0]},
+                        {"$ifNull": ["$total_manejo_ha", 0.0]},
+                    ]
+                },
             }
         },
         {
